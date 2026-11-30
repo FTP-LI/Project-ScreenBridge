@@ -1,0 +1,21 @@
+{
+  "frames": 2434,
+  "duration_s": 40.6494048,
+  "host_usb_frames_s": 59.87787550581798,
+  "idr": {
+    "count": 40,
+    "median_bytes": 132393.5,
+    "median_write_ms": 9.81925,
+    "p95_write_ms": 18.087055,
+    "max_write_ms": 20.2629
+  },
+  "predicted": {
+    "count": 2394,
+    "median_bytes": 50602.5,
+    "median_write_ms": 2.9049,
+    "p95_write_ms": 11.0163,
+    "max_write_ms": 35.479
+  },
+  "capture_intervals_over_25ms": 5,
+  "capture_p99_ms": 18.468660000000003
+}

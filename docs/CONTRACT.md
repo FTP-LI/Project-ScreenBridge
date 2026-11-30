@@ -8,6 +8,8 @@
 
 ## 一、线格式（字节级）
 
+支持独立指针的平板先发送SBC1 capability（version=2），再发送原有的version=1 ready。双方继续按原协议传输视频。主机成功开启无指针采集后，在同一有序SBP1通道发送SBCU负载。前四字节为ASCII魔数，第五字节为操作码。0隐藏指针，1后接四个小端uint16（x、y、源屏宽、源屏高），2后接四个小端uint16（图宽、图高、热点x、热点y）和预乘透明度的RGBA位图。坐标相对扩展屏左上角，位图最大96×96。形状改变时先发位图再发位置，移出扩展屏或退出独立采集时隐藏平板指针。
+
 | 名称 | 定义 | 来源 |
 | --- | --- | --- |
 | SBC1 控制消息 | **8 字节** `struct.Struct("<4sBHB")`（4+1+2+1）：magic `b"SBC1"`、kind（capability=1 / ready=2 / stop=3）、version uint16、flags uint8。`decode_control` 按 `_PACK.size` 校验长度。`paired=0x01`、`accept=0x02`，`flags>0x03` 非法。版本门槛 `SUPPORTED_CONTROL_VERSION=1` | `apps/windows/helper/control_message.py` |
@@ -65,3 +67,5 @@
 - Node：`prototypes/usb/harmony/test-protocol.mjs`（6 项）与正式应用控制协议测试（2 项）。
 - C++：`apps/windows/streaming/frame_slot_test.cpp` 编译运行；后续新增 `tests/windows/display/`。
 - 上述均为**软件测试**，不得替代真机验收；真机证据另按 `docs/validation/` 七类分账记录。
+
+独立指针版本在初次等待画面时每2秒重申能力与就绪状态；开始接收画面后，持续静默约4秒时重申。用户正在停止会话时终止重申。电脑端正在运行且已配对的会话幂等处理这两条消息，重新打开USB的助手则可据此建立新会话。

@@ -1,0 +1,31 @@
+{
+  "positions": [
+    {
+      "source": [
+        -1400,
+        500
+      ],
+      "background_rgb": [
+        56.0,
+        101.0,
+        152.0
+      ],
+      "cursor_present_pixels": 415,
+      "cursor_elsewhere_pixels": 0
+    },
+    {
+      "source": [
+        -1100,
+        650
+      ],
+      "background_rgb": [
+        56.0,
+        101.0,
+        152.0
+      ],
+      "cursor_present_pixels": 403,
+      "cursor_elsewhere_pixels": 0
+    }
+  ],
+  "passed": true
+}

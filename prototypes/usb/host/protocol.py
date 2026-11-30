@@ -62,11 +62,14 @@ def verify_echo(sequence, payload, received):
         raise ProtocolError("echo sequence or payload mismatch")
 
 
-def write_all(write, data, timeout_ms):
+def write_all(write, data, timeout_ms, *, max_packet=0):
     deadline = time.monotonic() + timeout_ms / 1000
     offset = 0
     while offset < len(data):
         chunk = data[offset:offset + WRITE_CHUNK]
+        # End the final USB transfer with a short packet, including after partial writes.
+        if max_packet and offset + len(chunk) == len(data) and len(chunk) > 1 and len(chunk) % max_packet == 0:
+            chunk = chunk[:-1]
         count = write(chunk, remaining_ms(deadline))
         if count <= 0 or count > len(chunk):
             raise ProtocolError("invalid write progress")

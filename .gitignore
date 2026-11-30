@@ -24,6 +24,7 @@ local.properties
 node_modules/
 oh_modules/
 .hvigor/
+.cxx/
 build/
 dist/
 __pycache__/
@@ -51,3 +52,4 @@ Thumbs.db
 
 # Local agent working notes (not part of the product)
 /.workbuddy/
+/apps/harmony/screenbridge/.sign/

@@ -18,9 +18,27 @@ Environment:
 #include "Driver.h"
 #include "../../../apps/windows/streaming/frame_bridge.h"
 #include <evntrace.h>
-#include "Driver.tmh"
+#include <evntprov.h>
 #include <stdio.h>
 #include <limits>
+
+// Enable this provider only during a timing capture. No desktop pixels are traced.
+struct FrameTrace
+{
+    REGHANDLE provider{};
+    FrameTrace()
+    {
+        static constexpr GUID id = {0xc8cbd4e5,0x2b4a,0x4c76,{0xab,0xe1,0x21,0xa0,0xed,0x69,0x34,0x61}};
+        EventRegister(&id, nullptr, nullptr, &provider);
+    }
+    ~FrameTrace() { if (provider) EventUnregister(provider); }
+    static LONGLONG Tick()
+    {
+        LARGE_INTEGER t;
+        QueryPerformanceCounter(&t);
+        return t.QuadPart;
+    }
+};
 
 static void LogStep(const char* step, NTSTATUS status)
 {
@@ -56,21 +74,29 @@ struct BootLog
 
 static BootLog g_bootLog;
 
-static void PublishFrame(screenbridge::FrameBridge* bridge,
-                         ID3D11Device* device,
+static bool QueueFrameCopy(ID3D11Device* device,
                          ID3D11DeviceContext* context,
                          IDXGIResource* resource,
-                         std::vector<BYTE>& frame)
+                         Microsoft::WRL::ComPtr<ID3D11Texture2D>& staging,
+                         D3D11_TEXTURE2D_DESC& desc)
 {
     Microsoft::WRL::ComPtr<ID3D11Texture2D> source;
     if (FAILED(resource->QueryInterface(IID_PPV_ARGS(&source))))
     {
         LogStep("frame-query", E_NOINTERFACE);
-        return;
+        return false;
     }
 
-    D3D11_TEXTURE2D_DESC desc = {};
     source->GetDesc(&desc);
+    const bool rgba = desc.Format == DXGI_FORMAT_R8G8B8A8_UNORM ||
+                      desc.Format == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+    if (!rgba && desc.Format != DXGI_FORMAT_B8G8R8A8_UNORM &&
+        desc.Format != DXGI_FORMAT_B8G8R8A8_UNORM_SRGB && desc.Format != DXGI_FORMAT_B8G8R8X8_UNORM &&
+        desc.Format != DXGI_FORMAT_B8G8R8X8_UNORM_SRGB)
+    {
+        LogStep("frame-format", E_NOTIMPL);
+        return false;
+    }
     D3D11_TEXTURE2D_DESC stagingDesc = desc;
     stagingDesc.BindFlags = 0;
     stagingDesc.MiscFlags = 0;
@@ -81,58 +107,50 @@ static void PublishFrame(screenbridge::FrameBridge* bridge,
     stagingDesc.SampleDesc.Count = 1;
     stagingDesc.SampleDesc.Quality = 0;
 
-    Microsoft::WRL::ComPtr<ID3D11Texture2D> staging;
-    HRESULT hr = device->CreateTexture2D(&stagingDesc, nullptr, &staging);
+    D3D11_TEXTURE2D_DESC cached = {};
+    if (staging) staging->GetDesc(&cached);
+    if (cached.Width != desc.Width || cached.Height != desc.Height || cached.Format != desc.Format)
+        staging.Reset();
+    HRESULT hr = staging ? S_OK : device->CreateTexture2D(&stagingDesc, nullptr, &staging);
     if (FAILED(hr))
     {
         LogStep("frame-stage", hr);
-        return;
+        return false;
     }
     context->CopyResource(staging.Get(), source.Get());
 
+    return true;
+}
+
+static void PublishStagingFrame(screenbridge::FrameBridge* bridge, ID3D11DeviceContext* context,
+                                ID3D11Texture2D* staging, const D3D11_TEXTURE2D_DESC& desc, LONGLONG* mappedAt)
+{
+    const bool rgba = desc.Format == DXGI_FORMAT_R8G8B8A8_UNORM ||
+                      desc.Format == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
     D3D11_MAPPED_SUBRESOURCE mapped = {};
-    hr = context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped);
+    HRESULT hr = context->Map(staging, 0, D3D11_MAP_READ, 0, &mapped);
+    if (mappedAt) *mappedAt = FrameTrace::Tick();
     if (FAILED(hr))
     {
         LogStep("frame-map", hr);
         return;
     }
 
-    const UINT64 totalBytes = static_cast<UINT64>(mapped.RowPitch) * desc.Height;
-    if (totalBytes == 0 || totalBytes > std::numeric_limits<UINT32>::max())
+    const UINT64 packedStride = static_cast<UINT64>(desc.Width) * 4u;
+    const UINT64 totalBytes = packedStride * desc.Height;
+    if (packedStride > mapped.RowPitch || totalBytes == 0 || totalBytes > std::numeric_limits<UINT32>::max())
     {
-        context->Unmap(staging.Get(), 0);
+        context->Unmap(staging, 0);
         LogStep("frame-size", E_INVALIDARG);
         return;
     }
 
-    if (frame.size() < totalBytes)
-    {
-        context->Unmap(staging.Get(), 0);
-        LogStep("frame-buffer", E_OUTOFMEMORY);
-        return;
-    }
-    const BYTE* sourceBytes = static_cast<const BYTE*>(mapped.pData);
-    for (UINT row = 0; row < desc.Height; ++row)
-    {
-        memcpy(frame.data() + static_cast<size_t>(row) * mapped.RowPitch,
-               sourceBytes + static_cast<size_t>(row) * mapped.RowPitch,
-               mapped.RowPitch);
-    }
-    context->Unmap(staging.Get(), 0);
-
-    if (bridge == nullptr)
-    {
-        LogStep("frame-bridge", E_HANDLE);
-        return;
-    }
-    if (!bridge->Publish(desc.Width, desc.Height, mapped.RowPitch,
-                         frame.data(), static_cast<UINT32>(totalBytes)))
-    {
+    const bool published = bridge && bridge->Publish(desc.Width, desc.Height, static_cast<UINT32>(packedStride),
+                                                      static_cast<const BYTE*>(mapped.pData),
+                                                      static_cast<UINT32>(totalBytes), mapped.RowPitch, rgba);
+    context->Unmap(staging, 0);
+    if (!published)
         LogStep("frame-publish", E_FAIL);
-        return;
-    }
-    LogStep("frame-publish", static_cast<NTSTATUS>(desc.Width));
 }
 
 using namespace std;
@@ -146,26 +164,26 @@ static constexpr DWORD IDD_SAMPLE_MONITOR_COUNT = 1;
 // Default modes reported for edid-less monitors. The first mode is set as preferred
 static const struct IndirectSampleMonitor::SampleMonitorMode s_SampleDefaultModes[] =
 {
-    { 1920, 1080, 60 },
+    { 2100, 1380, 60 }, { 2800, 1840, 60 }, { 1400, 920, 60 }, { 1920, 1080, 60 },
 };
 
-// ScreenBridge 1920x1080@60. Manufacturer SBR, no serial, checksum 0x7E.
+// ScreenBridge panel-ratio timings; 2100x1380 is the preferred desktop mode.
 // Not taken from another product. Windows picked 1024x768 when the monitor had no EDID.
 static const struct IndirectSampleMonitor s_SampleMonitors[] =
 {
     {
         {
             0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00,0x4C,0x52,0x01,0x00,0x00,0x00,0x00,0x00,
-            0x00,0x24,0x01,0x03,0x80,0x3C,0x22,0x78,0x02,0xEE,0x91,0xA3,0x54,0x4C,0x99,0x26,
+            0x00,0x24,0x01,0x03,0x80,0x1C,0x12,0x78,0x02,0xEE,0x91,0xA3,0x54,0x4C,0x99,0x26,
             0x0F,0x50,0x54,0x00,0x00,0x00,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,
-            0x01,0x01,0x01,0x01,0x01,0x01,0x02,0x3A,0x80,0x18,0x71,0x38,0x2D,0x40,0x58,0x2C,
-            0x45,0x00,0x56,0x50,0x21,0x00,0x00,0x1E,0x00,0x00,0x00,0xFC,0x00,0x53,0x63,0x72,
-            0x65,0x65,0x6E,0x42,0x72,0x69,0x64,0x67,0x65,0x0A,0x00,0x00,0x00,0xFD,0x00,0x38,
-            0x4C,0x1E,0x50,0x11,0x00,0x0A,0x20,0x20,0x20,0x20,0x20,0x20,0x00,0x00,0x00,0x10,
-            0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x7E
+            0x01,0x01,0x01,0x01,0x01,0x01,0xBF,0x4B,0x34,0xA0,0x80,0x64,0x32,0x50,0x30,0x20,
+            0x35,0x00,0x18,0xB8,0x10,0x00,0x00,0x1A,0x00,0x00,0x00,0xFC,0x00,0x53,0x63,0x72,
+            0x65,0x65,0x6E,0x42,0x72,0x69,0x64,0x67,0x65,0x0A,0x1E,0x83,0xF0,0xA0,0xA0,0x30,
+            0x32,0x70,0x30,0x20,0x35,0x00,0x18,0xB8,0x10,0x00,0x00,0x1A,0x77,0x23,0x78,0xA0,
+            0x50,0x98,0x32,0x30,0x30,0x20,0x35,0x00,0x18,0xB8,0x10,0x00,0x00,0x1A,0x00,0xC0
         },
         {
-            { 1920, 1080, 60 },
+            { 2100, 1380, 60 }, { 2800, 1840, 60 }, { 1400, 920, 60 }, { 1920, 1080, 60 },
         },
         0
     }
@@ -423,8 +441,9 @@ HRESULT Direct3DDevice::Init()
 
 #pragma region SwapChainProcessor
 
-SwapChainProcessor::SwapChainProcessor(IDDCX_SWAPCHAIN hSwapChain, shared_ptr<Direct3DDevice> Device, HANDLE NewFrameEvent)
-    : m_hSwapChain(hSwapChain), m_Device(Device), m_hAvailableBufferEvent(NewFrameEvent)
+SwapChainProcessor::SwapChainProcessor(IDDCX_SWAPCHAIN hSwapChain, shared_ptr<Direct3DDevice> Device, HANDLE NewFrameEvent,
+                                       unique_ptr<screenbridge::FrameBridge>& bridge)
+    : m_hSwapChain(hSwapChain), m_Device(Device), m_hAvailableBufferEvent(NewFrameEvent), m_FrameBridge(bridge)
 {
     m_hTerminateEvent.Attach(CreateEvent(nullptr, FALSE, FALSE, nullptr));
 
@@ -487,6 +506,7 @@ void SwapChainProcessor::RunCore()
     }
 
     // Acquire and release buffers in a loop
+    FrameTrace trace;
     for (;;)
     {
         ComPtr<IDXGIResource> AcquiredBuffer;
@@ -524,57 +544,41 @@ void SwapChainProcessor::RunCore()
         }
         else if (SUCCEEDED(hr))
         {
+            const bool tracing = trace.provider && EventProviderEnabled(trace.provider, TRACE_LEVEL_INFORMATION, 1);
+            const auto acquiredAt = tracing ? FrameTrace::Tick() : 0;
             // We have new frame to process, the surface has a reference on it that the driver has to release
             AcquiredBuffer.Attach(Buffer.MetaData.pSurface);
             if (!m_FrameBridge)
             {
-                m_FrameBridge = screenbridge::FrameBridge::Create(L"ScreenBridge.Display", 1920u * 1080u * 4u);
+                m_FrameBridge = screenbridge::FrameBridge::Create(L"ScreenBridge.Display", 2800u * 1840u * 4u);
                 if (!m_FrameBridge)
                 {
                     LogStep("frame-bridge-create", E_FAIL);
                 }
             }
-            if (m_FrameBuffer.empty())
-            {
-                m_FrameBuffer.resize(1920u * 1080u * 4u);
-            }
-            PublishFrame(m_FrameBridge.get(), m_Device->Device.Get(), m_Device->DeviceContext.Get(),
-                         AcquiredBuffer.Get(), m_FrameBuffer);
-
-            // ==============================
-            // TODO: Process the frame here
-            //
-            // This is the most performance-critical section of code in an IddCx driver. It's important that whatever
-            // is done with the acquired surface be finished as quickly as possible. This operation could be:
-            //  * a GPU copy to another buffer surface for later processing (such as a staging surface for mapping to CPU memory)
-            //  * a GPU encode operation
-            //  * a GPU VPBlt to another surface
-            //  * a GPU custom compute shader encode operation
-            // ==============================
-
-            // We have finished processing this frame hence we release the reference on it.
-            // If the driver forgets to release the reference to the surface, it will be leaked which results in the
-            // surfaces being left around after swapchain is destroyed.
-            // NOTE: Although in this sample we release reference to the surface here; the driver still
-            // owns the Buffer.MetaData.pSurface surface until IddCxSwapChainReleaseAndAcquireBuffer returns
-            // S_OK and gives us a new frame, a driver may want to use the surface in future to re-encode the desktop 
-            // for better quality if there is no new frame for a while
+            auto* context = m_Device->DeviceContext.Get();
+            D3D11_TEXTURE2D_DESC desc{};
+            const bool copied = QueueFrameCopy(m_Device->Device.Get(), context, AcquiredBuffer.Get(),
+                                               m_Staging, desc);
             AcquiredBuffer.Reset();
-            
-            // Indicate to OS that we have finished inital processing of the frame, it is a hint that
-            // OS could start preparing another frame
+            // The GPU copy is queued. Let Windows prepare the next desktop frame
+            // while we map and publish pixels from our own staging texture.
             hr = IddCxSwapChainFinishedProcessingFrame(m_hSwapChain);
             if (FAILED(hr))
-            {
                 break;
+            if (copied)
+            {
+                const auto submittedAt = tracing ? FrameTrace::Tick() : 0;
+                LONGLONG mappedAt = 0;
+                PublishStagingFrame(m_FrameBridge.get(), context, m_Staging.Get(), desc, tracing ? &mappedAt : nullptr);
+                if (tracing)
+                {
+                    wchar_t record[192];
+                    swprintf_s(record, L"frame %u %llu %lld %lld %lld %lld", Buffer.MetaData.PresentationFrameNumber,
+                               Buffer.MetaData.PresentDisplayQPCTime, acquiredAt, submittedAt, mappedAt, FrameTrace::Tick());
+                    EventWriteString(trace.provider, TRACE_LEVEL_INFORMATION, 1, record);
+                }
             }
-
-            // ==============================
-            // TODO: Report frame statistics once the asynchronous encode/send work is completed
-            //
-            // Drivers should report information about sub-frame timings, like encode time, send time, etc.
-            // ==============================
-            // IddCxSwapChainReportFrameStatistics(m_hSwapChain, ...);
         }
         else
         {
@@ -664,6 +668,10 @@ void IndirectDeviceContext::FinishInit(UINT ConnectorIndex)
 
     WDF_OBJECT_ATTRIBUTES Attr;
     WDF_OBJECT_ATTRIBUTES_INIT_CONTEXT_TYPE(&Attr, IndirectMonitorContextWrapper);
+    Attr.EvtCleanupCallback = [](WDFOBJECT object)
+    {
+        WdfObjectGet_IndirectMonitorContextWrapper(object)->Cleanup();
+    };
 
     // In the sample driver, we report a monitor right away but a real driver would do this when a monitor connection event occurs
     IDDCX_MONITOR_INFO MonitorInfo = {};
@@ -676,16 +684,11 @@ void IndirectDeviceContext::FinishInit(UINT ConnectorIndex)
     MonitorInfo.MonitorDescription.DataSize = IndirectSampleMonitor::szEdidBlock;
     MonitorInfo.MonitorDescription.pData = const_cast<BYTE*>(s_SampleMonitors[0].pEdidBlock);
 
-    // ==============================
-    // TODO: The monitor's container ID should be distinct from "this" device's container ID if the monitor is not
-    // permanently attached to the display adapter device object. The container ID is typically made unique for each
-    // monitor and can be used to associate the monitor with other devices, like audio or input devices. In this
-    // sample we generate a random container ID GUID, but it's best practice to choose a stable container ID for a
-    // unique monitor or to use "this" device's container ID for a permanent/integrated monitor.
-    // ==============================
-
-    // Create a container ID
-    CoCreateGuid(&MonitorInfo.MonitorContainerId);
+    // The single logical output keeps its identity when the USB session is reopened.
+    static_assert(IDD_SAMPLE_MONITOR_COUNT == 1, "Each monitor needs its own container ID");
+    static constexpr GUID monitorContainerId =
+        {0xb2d8f313, 0x327b, 0x4b18, {0x92, 0xfe, 0xa9, 0x10, 0xe2, 0x73, 0xbf, 0x6e}};
+    MonitorInfo.MonitorContainerId = monitorContainerId;
 
     IDARG_IN_MONITORCREATE MonitorCreate = {};
     MonitorCreate.ObjectAttributes = &Attr;
@@ -707,7 +710,8 @@ void IndirectDeviceContext::FinishInit(UINT ConnectorIndex)
 }
 
 IndirectMonitorContext::IndirectMonitorContext(_In_ IDDCX_MONITOR Monitor) :
-    m_Monitor(Monitor)
+    m_Monitor(Monitor),
+    m_FrameBridge(screenbridge::FrameBridge::Create(L"ScreenBridge.Display", 2800u * 1840u * 4u))
 {
 }
 
@@ -730,7 +734,7 @@ void IndirectMonitorContext::AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID Ren
     else
     {
         // Create a new swap-chain processing thread
-        m_ProcessingThread.reset(new SwapChainProcessor(SwapChain, Device, NewFrameEvent));
+        m_ProcessingThread.reset(new SwapChainProcessor(SwapChain, Device, NewFrameEvent, m_FrameBridge));
     }
 }
 
@@ -879,7 +883,8 @@ NTSTATUS IddSampleMonitorQueryModes(IDDCX_MONITOR MonitorObject, const IDARG_IN_
 
     // Only the mode named by the ScreenBridge EDID. Extra target modes let Windows
     // keep a smaller desktop, which is what happened with the edid-less monitor.
-    TargetModes.push_back(CreateIddCxTargetMode(1920, 1080, 60));
+    for (const auto& mode : s_SampleDefaultModes)
+        TargetModes.push_back(CreateIddCxTargetMode(mode.Width, mode.Height, mode.VSync));
 
     pOutArgs->TargetModeBufferOutputCount = (UINT) TargetModes.size();
 

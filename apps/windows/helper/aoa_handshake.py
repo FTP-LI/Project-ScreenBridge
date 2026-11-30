@@ -15,7 +15,7 @@ from __future__ import annotations
 from typing import Iterable
 
 AOA_IDS = (0x2D00, 0x2D01)
-DEBUG_IDS = frozenset({(0x12D1, 0x5000)})
+DEBUG_IDS = frozenset({(0x12D1, 0x5000), (0x12D1, 0x1101)})
 # Explicit normal-mode identities that the helper may bootstrap. This is
 # intentionally narrow; the reference device currently reports 12d1:107e
 # with USB debugging disabled.

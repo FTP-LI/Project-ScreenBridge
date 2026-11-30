@@ -1,4 +1,6 @@
 export const MAX_PAYLOAD: number = 65536;
+// MRO-W00 rejects larger accessory reads (32 KiB and 65552 bytes return EINVAL).
+export const USB_READ_BYTES: number = 16384;
 
 export const CONTROL_MAGIC: string = 'SBC1';
 export const CONTROL_VERSION: number = 1;
@@ -43,13 +45,24 @@ export function decodeControl(payload: Uint8Array): ControlMessage {
   };
 }
 
-export function crc32(bytes: Uint8Array): number {
-  let crc: number = 0xFFFFFFFF;
-  for (let i: number = 0; i < bytes.length; i++) {
-    crc ^= bytes[i];
-    for (let bit: number = 0; bit < 8; bit++) {
-      crc = (crc >>> 1) ^ ((crc & 1) !== 0 ? 0xEDB88320 : 0);
+function makeCrcTable(): Uint32Array {
+  const table = new Uint32Array(256);
+  for (let index = 0; index < table.length; index++) {
+    let value = index;
+    for (let bit = 0; bit < 8; bit++) {
+      value = (value >>> 1) ^ ((value & 1) !== 0 ? 0xEDB88320 : 0);
     }
+    table[index] = value;
+  }
+  return table;
+}
+
+const crcTable = makeCrcTable();
+
+export function crc32(bytes: Uint8Array): number {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) {
+    crc = (crc >>> 8) ^ crcTable[(crc ^ bytes[i]) & 0xFF];
   }
   return (crc ^ 0xFFFFFFFF) >>> 0;
 }
@@ -73,32 +86,42 @@ export function encodeFrame(sequence: number, payload: Uint8Array): Uint8Array {
 
 // Retain incomplete frames across USB reads; reject before allocating from an untrusted length.
 export class FrameDecoder {
-  private pending: Uint8Array = new Uint8Array(0);
+  private pending: Uint8Array = new Uint8Array(MAX_PAYLOAD + 16 + USB_READ_BYTES);
+  private start: number = 0;
+  private end: number = 0;
+  private check: (bytes: Uint8Array) => number;
+
+  constructor(check: (bytes: Uint8Array) => number = crc32) {
+    this.check = check;
+  }
 
   push(chunk: Uint8Array): void {
-    if (this.pending.length + chunk.length > MAX_PAYLOAD + 16 + 16384) {
+    if (this.end - this.start + chunk.length > this.pending.length) {
       throw new Error('Receive buffer limit exceeded');
     }
-    const next: Uint8Array = new Uint8Array(this.pending.length + chunk.length);
-    next.set(this.pending);
-    next.set(chunk, this.pending.length);
-    this.pending = next;
+    if (this.end + chunk.length > this.pending.length) {
+      this.pending.copyWithin(0, this.start, this.end);
+      this.end -= this.start;
+      this.start = 0;
+    }
+    this.pending.set(chunk, this.end);
+    this.end += chunk.length;
   }
 
   take(): ArrayBuffer | undefined {
-    if (this.pending.length < 16) { return undefined; }
-    if (this.pending[0] !== 83 || this.pending[1] !== 66 || this.pending[2] !== 80 || this.pending[3] !== 49) {
-      throw new Error('Invalid SBP1 magic');
-    }
-    const header: DataView = new DataView(this.pending.buffer);
-    const length: number = header.getUint32(8, true);
+    if (this.end - this.start < 16) { return undefined; }
+    const header = new DataView(this.pending.buffer, this.start, 16);
+    if (header.getUint32(0) !== 0x53425031) { throw new Error('Invalid SBP1 magic'); }
+    const length = header.getUint32(8, true);
     if (length > MAX_PAYLOAD) { throw new Error('Payload exceeds 65536 bytes'); }
-    if (this.pending.length < length + 16) { return undefined; }
-    const frame: Uint8Array = this.pending.slice(0, length + 16);
-    if (crc32(frame.subarray(16)) !== header.getUint32(12, true)) {
+    const next = this.start + 16 + length;
+    if (this.end < next) { return undefined; }
+    if (this.check(this.pending.subarray(this.start + 16, next)) !== header.getUint32(12, true)) {
       throw new Error('CRC32 mismatch');
     }
-    this.pending = this.pending.slice(length + 16);
+    const frame = this.pending.slice(this.start, next);
+    this.start = next;
+    if (this.start === this.end) { this.start = 0; this.end = 0; }
     return frame.buffer;
   }
 }

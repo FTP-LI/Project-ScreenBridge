@@ -1,0 +1,191 @@
+[
+  {
+    "elapsed_s": 0.028,
+    "cpu_s": 31.984375,
+    "private_bytes": 61911040,
+    "working_set_bytes": 55402496,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 30.042,
+    "cpu_s": 31.984375,
+    "private_bytes": 61911040,
+    "working_set_bytes": 55418880,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 60.021,
+    "cpu_s": 31.984375,
+    "private_bytes": 57835520,
+    "working_set_bytes": 54587392,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 90.016,
+    "cpu_s": 31.984375,
+    "private_bytes": 57958400,
+    "working_set_bytes": 54673408,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 120.031,
+    "cpu_s": 31.984375,
+    "private_bytes": 58028032,
+    "working_set_bytes": 54722560,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 150.031,
+    "cpu_s": 31.984375,
+    "private_bytes": 58028032,
+    "working_set_bytes": 54722560,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 180.027,
+    "cpu_s": 31.984375,
+    "private_bytes": 58138624,
+    "working_set_bytes": 54824960,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 210.031,
+    "cpu_s": 31.984375,
+    "private_bytes": 57843712,
+    "working_set_bytes": 54763520,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 240.019,
+    "cpu_s": 31.984375,
+    "private_bytes": 57929728,
+    "working_set_bytes": 54865920,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 270.015,
+    "cpu_s": 31.984375,
+    "private_bytes": 57929728,
+    "working_set_bytes": 54915072,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 300.009,
+    "cpu_s": 31.984375,
+    "private_bytes": 56680448,
+    "working_set_bytes": 54173696,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 330.012,
+    "cpu_s": 31.984375,
+    "private_bytes": 56823808,
+    "working_set_bytes": 54280192,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 360.032,
+    "cpu_s": 31.984375,
+    "private_bytes": 56901632,
+    "working_set_bytes": 54349824,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 390.008,
+    "cpu_s": 32.0,
+    "private_bytes": 57683968,
+    "working_set_bytes": 54435840,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 420.021,
+    "cpu_s": 32.0,
+    "private_bytes": 57827328,
+    "working_set_bytes": 54546432,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 450.024,
+    "cpu_s": 32.0,
+    "private_bytes": 57950208,
+    "working_set_bytes": 54648832,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 480.022,
+    "cpu_s": 32.0,
+    "private_bytes": 58036224,
+    "working_set_bytes": 54747136,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 510.012,
+    "cpu_s": 32.0,
+    "private_bytes": 58036224,
+    "working_set_bytes": 54845440,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 540.023,
+    "cpu_s": 32.0,
+    "private_bytes": 56655872,
+    "working_set_bytes": 54165504,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 570.014,
+    "cpu_s": 32.0,
+    "private_bytes": 56778752,
+    "working_set_bytes": 54263808,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  },
+  {
+    "elapsed_s": 600.033,
+    "cpu_s": 32.015625,
+    "private_bytes": 56877056,
+    "working_set_bytes": 54329344,
+    "display_service": "Stopped",
+    "display_host_count": 0,
+    "wudfhost_count": 1
+  }
+]

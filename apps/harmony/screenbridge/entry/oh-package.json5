@@ -1,1 +1,1 @@
-{"name": "entry", "version": "0.1.0", "description": "ScreenBridge tablet USB display receiver", "dependencies": {}}
+{"name": "entry", "version": "0.1.0", "description": "ScreenBridge tablet USB display receiver", "dependencies": {"libscreenbridge_decoder.so": "file:./src/main/cpp/types/libscreenbridge_decoder"}}

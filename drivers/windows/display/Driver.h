@@ -44,7 +44,7 @@ namespace Microsoft
         struct IndirectSampleMonitor
         {
             static constexpr size_t szEdidBlock = 128;
-            static constexpr size_t szModeList = 1;
+            static constexpr size_t szModeList = 4;
 
             const BYTE pEdidBlock[szEdidBlock];
             const struct SampleMonitorMode {
@@ -77,7 +77,8 @@ namespace Microsoft
         class SwapChainProcessor
         {
         public:
-            SwapChainProcessor(IDDCX_SWAPCHAIN hSwapChain, std::shared_ptr<Direct3DDevice> Device, HANDLE NewFrameEvent);
+            SwapChainProcessor(IDDCX_SWAPCHAIN hSwapChain, std::shared_ptr<Direct3DDevice> Device, HANDLE NewFrameEvent,
+                               std::unique_ptr<screenbridge::FrameBridge>& bridge);
             ~SwapChainProcessor();
 
         private:
@@ -91,8 +92,8 @@ namespace Microsoft
             HANDLE m_hAvailableBufferEvent;
             Microsoft::WRL::Wrappers::Thread m_hThread;
             Microsoft::WRL::Wrappers::Event m_hTerminateEvent;
-            std::unique_ptr<screenbridge::FrameBridge> m_FrameBridge;
-            std::vector<BYTE> m_FrameBuffer;
+            std::unique_ptr<screenbridge::FrameBridge>& m_FrameBridge;
+            Microsoft::WRL::ComPtr<ID3D11Texture2D> m_Staging;
         };
 
         /// <summary>
@@ -123,6 +124,8 @@ namespace Microsoft
 
         private:
             IDDCX_MONITOR m_Monitor;
+            // The reader keeps its mapping open across desktop mode changes.
+            std::unique_ptr<screenbridge::FrameBridge> m_FrameBridge;
             std::unique_ptr<SwapChainProcessor> m_ProcessingThread;
         } ;
     }

@@ -1,0 +1,23 @@
+{
+  "mode": [
+    2100,
+    1380
+  ],
+  "source_hz": null,
+  "precise_source_timer": false,
+  "host_window_s": 30.6591134,
+  "surface_window_s": 30.632855206,
+  "endpoint_query_ms": [
+    477.8173,
+    533.6268
+  ],
+  "drawn": 1840,
+  "bridge_published": 1724,
+  "decoder_input": 1690,
+  "decoder_output": 1689,
+  "surface_updates": 1689,
+  "surface_p95_ms": 33.4059925,
+  "surface_max_ms": 50.179167,
+  "source": "DXGI output vblank",
+  "surface_intervals_over_40ms": 3
+}

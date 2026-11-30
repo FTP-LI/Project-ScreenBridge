@@ -12,6 +12,7 @@ consult the pairing store at all.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import os
 import threading
@@ -63,12 +64,18 @@ class PairingStore:
             self._keys = self._read(self._path)
 
     @staticmethod
-    def _read(path: Path) -> set[str]:
+    def _read(path: Path, *, editing=False) -> set[str]:
         """Missing or damaged files degrade to an empty set, never a crash."""
         try:
             raw = path.read_text(encoding="utf-8")
             data = json.loads(raw)
-        except (OSError, ValueError, UnicodeError):
+        except FileNotFoundError:
+            return set()
+        except OSError:
+            if editing:
+                raise
+            return set()
+        except (ValueError, UnicodeError):
             return set()
         if not isinstance(data, dict) or data.get("version") != VERSION:
             return set()
@@ -83,10 +90,31 @@ class PairingStore:
                 continue
         return result
 
-    def _write(self) -> None:
-        self._path.parent.mkdir(parents=True, exist_ok=True)
+    @contextmanager
+    def _edit(self):
+        # Two helper processes can finish first-use setup at the same time.
+        # Lock a separate file: os.replace changes the identity of pairing.json.
+        with self._lock:
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            with self._path.with_suffix(self._path.suffix + ".lock").open("a+b") as lock_file:
+                lock_file.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                # Closing the descriptor releases the lock even if persistence fails.
+                original = self._read(self._path, editing=True)
+                keys = original.copy()
+                yield keys
+                if keys != original:
+                    self._write(keys)
+                self._keys = keys
+
+    def _write(self, keys) -> None:
         payload = json.dumps(
-            {"version": VERSION, "paired_keys": sorted(self._keys)},
+            {"version": VERSION, "paired_keys": sorted(keys)},
             sort_keys=True,
             indent=2,
         ) + "\n"
@@ -114,23 +142,14 @@ class PairingStore:
 
     def add(self, key: str) -> None:
         _check_key(key)
-        with self._lock:
-            if key in self._keys:
-                return
-            self._keys.add(key)
-            self._write()
+        with self._edit() as keys:
+            keys.add(key)
 
     def forget(self, key: str) -> None:
         _check_key(key)
-        with self._lock:
-            if key not in self._keys:
-                return
-            self._keys.discard(key)
-            self._write()
+        with self._edit() as keys:
+            keys.discard(key)
 
     def clear(self) -> None:
-        with self._lock:
-            if not self._keys:
-                return
-            self._keys.clear()
-            self._write()
+        with self._edit() as keys:
+            keys.clear()

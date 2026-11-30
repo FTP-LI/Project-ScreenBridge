@@ -1,0 +1,27 @@
+{
+  "mode": [
+    2800,
+    1840
+  ],
+  "left": -2800,
+  "samples": {
+    "vertical": {
+      "correct": 88,
+      "total": 88,
+      "median_white": 251.0,
+      "median_black": 4.0
+    },
+    "horizontal": {
+      "correct": 88,
+      "total": 88,
+      "median_white": 249.0,
+      "median_black": 1.0
+    }
+  },
+  "text_12px": {
+    "dark_total": 395,
+    "dark_correct": 395,
+    "light_total": 5212,
+    "light_correct": 5212
+  }
+}

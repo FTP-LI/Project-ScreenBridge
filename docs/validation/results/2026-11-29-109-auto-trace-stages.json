@@ -1,0 +1,103 @@
+{
+  "acquired": 1780,
+  "reported_updates": 1803,
+  "all": {
+    "intervals": 1779,
+    "encode_and_pipe": {
+      "median_ms": 9.7689,
+      "p95_ms": 12.6099,
+      "max_ms": 28.3509
+    },
+    "acquire_wait": {
+      "median_ms": 0.1088,
+      "p95_ms": 6.1802,
+      "max_ms": 9.9688
+    },
+    "gpu_copy_and_map": {
+      "median_ms": 2.4157,
+      "p95_ms": 3.7526,
+      "max_ms": 12.1155
+    },
+    "copy_to_encoder": {
+      "median_ms": 2.5437,
+      "p95_ms": 3.8164,
+      "max_ms": 7.1596
+    },
+    "source_interval": {
+      "median_ms": 17.0064,
+      "p95_ms": 21.3165,
+      "max_ms": 51.8899
+    },
+    "worker_interval": {
+      "median_ms": 16.2564,
+      "p95_ms": 22.2632,
+      "max_ms": 37.8498
+    }
+  },
+  "coalesced": {
+    "intervals": 21,
+    "encode_and_pipe": {
+      "median_ms": 17.1444,
+      "p95_ms": 27.4827,
+      "max_ms": 28.3509
+    },
+    "acquire_wait": {
+      "median_ms": 0.1058,
+      "p95_ms": 0.19,
+      "max_ms": 0.22
+    },
+    "gpu_copy_and_map": {
+      "median_ms": 3.9353,
+      "p95_ms": 6.9344,
+      "max_ms": 9.9285
+    },
+    "copy_to_encoder": {
+      "median_ms": 2.4717,
+      "p95_ms": 5.0697,
+      "max_ms": 5.6957
+    },
+    "source_interval": {
+      "median_ms": 33.1017,
+      "p95_ms": 49.2549,
+      "max_ms": 51.8899
+    },
+    "worker_interval": {
+      "median_ms": 25.5381,
+      "p95_ms": 36.7072,
+      "max_ms": 37.8498
+    }
+  },
+  "worker_over_25ms": {
+    "intervals": 21,
+    "encode_and_pipe": {
+      "median_ms": 18.9918,
+      "p95_ms": 27.4827,
+      "max_ms": 28.3509
+    },
+    "acquire_wait": {
+      "median_ms": 0.0963,
+      "p95_ms": 0.3512,
+      "max_ms": 0.4708
+    },
+    "gpu_copy_and_map": {
+      "median_ms": 5.7386,
+      "p95_ms": 10.5313,
+      "max_ms": 12.1155
+    },
+    "copy_to_encoder": {
+      "median_ms": 2.4286,
+      "p95_ms": 5.7039,
+      "max_ms": 6.0201
+    },
+    "source_interval": {
+      "median_ms": 28.7519,
+      "p95_ms": 49.2549,
+      "max_ms": 51.8899
+    },
+    "worker_interval": {
+      "median_ms": 28.3608,
+      "p95_ms": 36.7072,
+      "max_ms": 37.8498
+    }
+  }
+}

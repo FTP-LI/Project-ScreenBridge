@@ -1,0 +1,28 @@
+[
+  {
+    "trial": 1,
+    "seconds_stopped": 20,
+    "at_exit": {
+      "extended": false,
+      "decoder_outputs": null
+    },
+    "after_start": {
+      "extended": false,
+      "decoder_outputs": 0
+    },
+    "observed_seconds": 45.875
+  },
+  {
+    "trial": 2,
+    "seconds_stopped": 20,
+    "at_exit": {
+      "extended": false,
+      "decoder_outputs": null
+    },
+    "after_start": {
+      "extended": false,
+      "decoder_outputs": 0
+    },
+    "observed_seconds": 45.015
+  }
+]

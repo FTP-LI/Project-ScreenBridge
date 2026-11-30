@@ -1,0 +1,43 @@
+{
+  "mode": [
+    2100,
+    1380
+  ],
+  "source_hz": null,
+  "precise_source_timer": false,
+  "host_window_s": 30.8018393,
+  "surface_window_s": 30.816341143,
+  "endpoint_query_ms": [
+    579.406,
+    572.2842
+  ],
+  "drawn": 1848,
+  "bridge_published": 1703,
+  "decoder_input": 1830,
+  "decoder_output": 1830,
+  "surface_updates": 1829,
+  "surface_p95_ms": 16.684115000000002,
+  "surface_max_ms": 33.760979,
+  "source": "DXGI output vblank",
+  "dxgi_adapters": {
+    "source": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "source_luid": "00000000:0000ea34",
+    "output": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "output_luid": "00000000:0000ea34"
+  },
+  "source_phase_delay_ms": 0,
+  "surface_intervals_over_40ms": 0,
+  "surface_intervals_over_25ms": 20,
+  "surface_p99_ms": 33.2591676,
+  "host_window_qpc_ns": [
+    1059516461860900,
+    1059547263700200
+  ],
+  "dxgi_statistics_errors": [],
+  "dxgi_window_s": 30.7832139,
+  "dxgi_present_delta": 1854,
+  "dxgi_present_refresh_delta": 5098,
+  "dxgi_distinct_observed_presents": 394,
+  "encoder_capture": "DXGI desktop duplication of extended ScreenBridge output",
+  "bridge_counter_role": "independent IDD publication counter, not encoder input"
+}

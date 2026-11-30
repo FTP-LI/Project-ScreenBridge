@@ -1,0 +1,21 @@
+{
+  "mode": [
+    2100,
+    1380
+  ],
+  "source_hz": 60,
+  "precise_source_timer": false,
+  "host_window_s": 30.5365141,
+  "surface_window_s": 30.532836454,
+  "endpoint_query_ms": [
+    491.7065,
+    515.0544
+  ],
+  "drawn": 1832,
+  "bridge_published": 1657,
+  "decoder_input": 1618,
+  "decoder_output": 1618,
+  "surface_updates": 1617,
+  "surface_p95_ms": 33.46588560000001,
+  "surface_max_ms": 50.388542
+}

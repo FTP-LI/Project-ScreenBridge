@@ -4,12 +4,8 @@ This decides when one paired tablet may move toward a display session.
 It does not open USB devices, install drivers, or create a Windows monitor.
 """
 
-DEBUG_IDS = {(0x12D1, 0x5000)}
-# Normal-mode identity observed on the reference MatePad when USB debugging
-# is disabled. Keep this list explicit: a generic Huawei match could capture
-# MTP or other device functions.
-BOOTSTRAP_IDS = {(0x12D1, 0x107E)}
-ACCESSORY_IDS = {(0x18D1, 0x2D00), (0x18D1, 0x2D01)}
+from aoa_handshake import ACCESSORY_IDS, BOOTSTRAP_IDS, DEBUG_IDS
+
 SUPPORTED_CONTROL_VERSION = 1
 STOP_REASONS = ("unplug", "stop", "background", "read_hang")
 
@@ -60,14 +56,10 @@ class SessionMachine:
             self.actions.append("reject_ambiguous")
             return
         if self.device_key == device.key and self.phase != "disconnected":
-            if self.phase == "waiting_reenumeration" and identity in ACCESSORY_IDS:
-                if device.problem_code != 0 or not device.interface_present:
-                    self._enter("needs_setup")
-                    self.actions.append("needs_setup")
-                    return
-                if device.key in self.paired_keys:
-                    self._enter("waiting_tablet")
-            return
+            # A snapshot can find the devnode before Windows starts its interface.
+            recovered = self.phase == "needs_setup" and device.problem_code == 0 and device.interface_present
+            if not recovered:
+                return
         if identity in ACCESSORY_IDS and (device.problem_code != 0 or not device.interface_present):
             self.device_key = device.key
             self._enter("needs_setup")

@@ -1,0 +1,127 @@
+{
+  "motion": "caption drag",
+  "source_width": 2800,
+  "source_left": -2800,
+  "source_speed_px_s": 900,
+  "requested": 30,
+  "matched": 28,
+  "unmatched": [
+    "outside motion window 1243px",
+    "outside motion window 442px"
+  ],
+  "samples": [
+    {
+      "lead_source_px": 34.0,
+      "lead_ms": 37.77777777777778
+    },
+    {
+      "lead_source_px": 30.0,
+      "lead_ms": 33.333333333333336
+    },
+    {
+      "lead_source_px": 26.0,
+      "lead_ms": 28.88888888888889
+    },
+    {
+      "lead_source_px": 14.0,
+      "lead_ms": 15.555555555555555
+    },
+    {
+      "lead_source_px": 37.0,
+      "lead_ms": 41.111111111111114
+    },
+    {
+      "lead_source_px": 25.0,
+      "lead_ms": 27.777777777777775
+    },
+    {
+      "lead_source_px": 54.0,
+      "lead_ms": 60.0
+    },
+    {
+      "lead_source_px": 42.0,
+      "lead_ms": 46.66666666666667
+    },
+    {
+      "lead_source_px": 21.0,
+      "lead_ms": 23.333333333333336
+    },
+    {
+      "lead_source_px": 25.0,
+      "lead_ms": 27.777777777777775
+    },
+    {
+      "lead_source_px": 14.0,
+      "lead_ms": 15.555555555555555
+    },
+    {
+      "lead_source_px": 25.0,
+      "lead_ms": 27.777777777777775
+    },
+    {
+      "lead_source_px": 34.0,
+      "lead_ms": 37.77777777777778
+    },
+    {
+      "lead_source_px": 30.0,
+      "lead_ms": 33.333333333333336
+    },
+    {
+      "lead_source_px": 50.0,
+      "lead_ms": 55.55555555555555
+    },
+    {
+      "lead_source_px": 29.0,
+      "lead_ms": 32.22222222222222
+    },
+    {
+      "lead_source_px": 8.0,
+      "lead_ms": 8.88888888888889
+    },
+    {
+      "lead_source_px": 37.0,
+      "lead_ms": 41.111111111111114
+    },
+    {
+      "lead_source_px": 14.0,
+      "lead_ms": 15.555555555555555
+    },
+    {
+      "lead_source_px": 30.0,
+      "lead_ms": 33.333333333333336
+    },
+    {
+      "lead_source_px": 22.0,
+      "lead_ms": 24.444444444444446
+    },
+    {
+      "lead_source_px": 34.0,
+      "lead_ms": 37.77777777777778
+    },
+    {
+      "lead_source_px": 22.0,
+      "lead_ms": 24.444444444444446
+    },
+    {
+      "lead_source_px": 25.0,
+      "lead_ms": 27.777777777777775
+    },
+    {
+      "lead_source_px": 26.0,
+      "lead_ms": 28.88888888888889
+    },
+    {
+      "lead_source_px": 21.0,
+      "lead_ms": 23.333333333333336
+    },
+    {
+      "lead_source_px": 42.0,
+      "lead_ms": 46.66666666666667
+    },
+    {
+      "lead_source_px": 244.0,
+      "lead_ms": 271.11111111111114
+    }
+  ],
+  "median_lead_ms": 30.555555555555557
+}

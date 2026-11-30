@@ -1,0 +1,35 @@
+[
+  {
+    "width": 2800,
+    "height": 1840,
+    "frames": 2197,
+    "elapsed_s": 39.01616679993458,
+    "write_calls": 12208,
+    "chunk_bytes": 16384,
+    "write_ms_p95": 18.856819975189865,
+    "encoded_payload_bytes": 162718559,
+    "sent_per_second": 56.30999096517303
+  },
+  {
+    "width": 2800,
+    "height": 1840,
+    "frames": 2198,
+    "elapsed_s": 39.016171299968846,
+    "write_calls": 3273,
+    "chunk_bytes": 65552,
+    "write_ms_p95": 18.627949920482934,
+    "encoded_payload_bytes": 162787362,
+    "sent_per_second": 56.33561486853927
+  },
+  {
+    "width": 2800,
+    "height": 1840,
+    "frames": 2191,
+    "elapsed_s": 39.005195699981414,
+    "write_calls": 12172,
+    "chunk_bytes": 16384,
+    "write_ms_p95": 18.88887993991375,
+    "encoded_payload_bytes": 162278417,
+    "sent_per_second": 56.17200377233446
+  }
+]

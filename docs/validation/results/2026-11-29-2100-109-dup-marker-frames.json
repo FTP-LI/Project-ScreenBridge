@@ -1,0 +1,12 @@
+{
+  "distinct_acquisitions": 1834,
+  "reported_updates": 1834,
+  "acquisitions_per_second": 60.00391209802475,
+  "coalesced_acquisitions": 0,
+  "acquisition_timestamp_p95_ms": 20.9897,
+  "acquisition_timestamp_max_ms": 28.7067,
+  "marker_missing": 0,
+  "marker_transitions": 1833,
+  "marker_changes_per_second": 59.9904606331028,
+  "consecutive_source_steps": 1833
+}

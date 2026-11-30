@@ -1,0 +1,33 @@
+{
+  "mode": [
+    2100,
+    1380
+  ],
+  "source_hz": null,
+  "precise_source_timer": false,
+  "host_window_s": 30.4771815,
+  "surface_window_s": 30.466329163,
+  "endpoint_query_ms": [
+    532.0986,
+    536.3478
+  ],
+  "drawn": 1828,
+  "bridge_published": 1741,
+  "decoder_input": 1712,
+  "decoder_output": 1712,
+  "surface_updates": 1712,
+  "surface_p95_ms": 33.39453185,
+  "surface_max_ms": 35.267196,
+  "source": "DXGI output vblank",
+  "source_phase_delay_ms": 0,
+  "surface_intervals_over_40ms": 0,
+  "host_window_qpc_ns": [
+    1058775434935400,
+    1058805912116900
+  ],
+  "dxgi_statistics_errors": [],
+  "dxgi_window_s": 30.4506239,
+  "dxgi_present_delta": 1828,
+  "dxgi_present_refresh_delta": 5027,
+  "dxgi_distinct_observed_presents": 387
+}

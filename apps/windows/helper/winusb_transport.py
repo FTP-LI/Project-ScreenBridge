@@ -51,11 +51,10 @@ class _USB_INTERFACE_DESCRIPTOR(ctypes.Structure):
 
 class _WINUSB_PIPE_INFORMATION(ctypes.Structure):
     _fields_ = [
-        ("PipeType", ctypes.c_ubyte),
+        ("PipeType", ctypes.c_int),
         ("PipeId", ctypes.c_ubyte),
         ("MaximumPacketSize", wintypes.USHORT),
         ("Interval", ctypes.c_ubyte),
-        ("MaximumBytesPerInterval", wintypes.ULONG),
     ]
 
 
@@ -90,7 +89,7 @@ def _guid_from_string() -> _GUID:
     )
 
 
-def enumerate_interface_paths() -> list[str]:
+def enumerate_interface_paths(instance_id=None) -> list[str]:
     """Return present ScreenBridge WinUSB interface paths.
 
     This read-only enumeration is deliberately separate from ``open`` so the
@@ -112,7 +111,7 @@ def enumerate_interface_paths() -> list[str]:
     guid = _guid_from_string()
     length = wintypes.ULONG(0)
     status = cfgmgr.CM_Get_Device_Interface_List_SizeW(
-        ctypes.byref(length), ctypes.byref(guid), None, 0,
+        ctypes.byref(length), ctypes.byref(guid), instance_id, 0,
     )
     if status != 0:
         raise OSError(f"CM_Get_Device_Interface_List_SizeW failed: {status}")
@@ -120,7 +119,7 @@ def enumerate_interface_paths() -> list[str]:
         return []
     buffer = ctypes.create_unicode_buffer(length.value)
     status = cfgmgr.CM_Get_Device_Interface_ListW(
-        ctypes.byref(guid), None, buffer, length.value, 0,
+        ctypes.byref(guid), instance_id, buffer, length.value, 0,
     )
     if status != 0:
         raise OSError(f"CM_Get_Device_Interface_ListW failed: {status}")
@@ -186,6 +185,7 @@ class _CtypesWinUsbBackend:
             if not w.WinUsb_QueryInterfaceSettings(interface, 0, ctypes.byref(descriptor)):
                 raise self._last_error("WinUsb_QueryInterfaceSettings")
             in_pipe = out_pipe = None
+            max_packet = 0
             for index in range(descriptor.bNumEndpoints):
                 pipe = _WINUSB_PIPE_INFORMATION()
                 if not w.WinUsb_QueryPipe(interface, 0, index, ctypes.byref(pipe)):
@@ -196,133 +196,116 @@ class _CtypesWinUsbBackend:
                     in_pipe = pipe.PipeId
                 else:
                     out_pipe = pipe.PipeId
+                    max_packet = pipe.MaximumPacketSize
             session = {
                 "file": handle,
                 "interface": interface,
                 "in_pipe": in_pipe,
                 "out_pipe": out_pipe,
                 "closed": False,
+                "active": 0,
                 "lock": threading.Lock(),
             }
-            return session, in_pipe, out_pipe
+            return session, in_pipe, out_pipe, max_packet
         except Exception:
             if interface:
                 w.WinUsb_Free(interface)
             k.CloseHandle(handle)
             raise
 
-    def _transfer(self, session, pipe_id, data, timeout_ms, write):
-        with session["lock"]:
-            if session["closed"]:
-                raise TransportClosed("transport is closed")
-        buffer = ctypes.create_string_buffer(data if write else int(data))
-        length = len(data) if write else int(data)
-        transferred = wintypes.ULONG(0)
+    def _request(self, session, call, args, buffer, length, timeout_ms, is_read):
         event = self._kernel32.CreateEventW(None, True, False, None)
         if not event:
             raise self._last_error("CreateEventW")
         overlapped = _OVERLAPPED(hEvent=event)
+        request = ctypes.byref(overlapped)
+        transferred = wintypes.ULONG()
+        counted = False
         try:
-            call = self._winusb.WinUsb_WritePipe if write else self._winusb.WinUsb_ReadPipe
-            pointer = ctypes.cast(buffer, ctypes.c_void_p)
-            ok = call(session["interface"], pipe_id, pointer, length, ctypes.byref(transferred), ctypes.byref(overlapped))
+            # Serialize submission with close so cancellation sees every pending request.
+            with session["lock"]:
+                if session["closed"]:
+                    raise TransportClosed("transport is closed")
+                ok = call(session["interface"], *args, ctypes.cast(buffer, ctypes.c_void_p),
+                          length, ctypes.byref(transferred), request)
+                if not ok:
+                    error = ctypes.get_last_error()
+                    if error != ERROR_IO_PENDING:
+                        raise OSError(error, "WinUSB submission")
+                session["active"] += 1
+                counted = True
+
             if not ok:
-                error = ctypes.get_last_error()
-                if error != ERROR_IO_PENDING:
-                    raise OSError(error, "WinUsb transfer")
-            wait_status = self._kernel32.WaitForSingleObject(event, timeout_ms)
-            if wait_status == WAIT_TIMEOUT:
-                self._kernel32.CancelIoEx(session["file"], ctypes.byref(overlapped))
-                self._winusb.WinUsb_AbortPipe(session["interface"], pipe_id)
-                self._kernel32.WaitForSingleObject(event, 1000)
-                raise TimeoutError("WinUSB transfer timed out")
-            if wait_status == WAIT_FAILED:
-                raise self._last_error("WaitForSingleObject")
-            if not self._kernel32.GetOverlappedResult(session["file"], ctypes.byref(overlapped), ctypes.byref(transferred), False):
-                error = ctypes.get_last_error()
-                if error == ERROR_OPERATION_ABORTED:
-                    raise TimeoutError("WinUSB transfer cancelled")
-                raise OSError(error, "GetOverlappedResult")
-            if write:
-                return int(transferred.value)
-            return bytes(buffer.raw[:transferred.value])
+                status = self._kernel32.WaitForSingleObject(event, timeout_ms)
+                if status != WAIT_OBJECT_0:
+                    failure = (TimeoutError("WinUSB transfer timed out") if status == WAIT_TIMEOUT
+                               else self._last_error("WaitForSingleObject"))
+                    self._kernel32.CancelIoEx(session["file"], request)
+                    # CancelIoEx only requests cancellation. The buffer and OVERLAPPED
+                    # must survive until the OS actually completes this request.
+                    completed = self._kernel32.GetOverlappedResult(
+                        session["file"], request, ctypes.byref(transferred), True)
+                    if not completed:
+                        error = ctypes.get_last_error()
+                        if error == ERROR_OPERATION_ABORTED:
+                            raise failure
+                        raise OSError(error, "GetOverlappedResult")
+                    # Completion won the race with cancellation; preserve the bytes.
+                elif not self._kernel32.GetOverlappedResult(session["file"], request, ctypes.byref(transferred), False):
+                    error = ctypes.get_last_error()
+                    if error == ERROR_OPERATION_ABORTED:
+                        raise TransportClosed("WinUSB transfer cancelled")
+                    raise OSError(error, "GetOverlappedResult")
+            return buffer.raw[:transferred.value] if is_read else int(transferred.value)
         finally:
             self._kernel32.CloseHandle(event)
+            if counted:
+                with session["lock"]:
+                    session["active"] -= 1
+                    if session["closed"] and session["active"] == 0:
+                        self._release_handles(session)
 
     def read(self, session, pipe_id, size, timeout_ms):
-        return self._transfer(session, pipe_id, size, timeout_ms, False)
+        buffer = ctypes.create_string_buffer(size)
+        return self._request(session, self._winusb.WinUsb_ReadPipe, (pipe_id,), buffer, size, timeout_ms, True)
 
     def write(self, session, pipe_id, data, timeout_ms):
-        return self._transfer(session, pipe_id, bytes(data), timeout_ms, True)
+        buffer = ctypes.create_string_buffer(bytes(data))
+        return self._request(session, self._winusb.WinUsb_WritePipe, (pipe_id,), buffer, len(data), timeout_ms, False)
 
     def control(self, session, request_type, request, value, index, data, timeout_ms):
-        with session["lock"]:
-            if session["closed"]:
-                raise TransportClosed("transport is closed")
         is_read = isinstance(data, int)
-        if is_read:
-            length = data
-            buffer = ctypes.create_string_buffer(length)
-        else:
-            payload = bytes(data)
-            length = len(payload)
-            buffer = ctypes.create_string_buffer(payload, length)
-        setup = _WINUSB_SETUP_PACKET(
-            request_type, request, value, index, length
-        )
-        transferred = wintypes.ULONG(0)
-        event = self._kernel32.CreateEventW(None, True, False, None)
-        if not event:
-            raise self._last_error("CreateEventW")
-        overlapped = _OVERLAPPED(hEvent=event)
-        try:
-            pointer = ctypes.cast(buffer, ctypes.c_void_p)
-            ok = self._winusb.WinUsb_ControlTransfer(
-                session["interface"], setup, pointer, length,
-                ctypes.byref(transferred), ctypes.byref(overlapped)
-            )
-            if not ok:
-                error = ctypes.get_last_error()
-                if error != ERROR_IO_PENDING:
-                    raise OSError(error, "WinUsb_ControlTransfer")
-            wait_status = self._kernel32.WaitForSingleObject(event, timeout_ms)
-            if wait_status == WAIT_TIMEOUT:
-                self._kernel32.CancelIoEx(session["file"], ctypes.byref(overlapped))
-                self._kernel32.WaitForSingleObject(event, 1000)
-                raise TimeoutError("WinUSB control transfer timed out")
-            if wait_status == WAIT_FAILED:
-                raise self._last_error("WaitForSingleObject")
-            if not self._kernel32.GetOverlappedResult(session["file"], ctypes.byref(overlapped), ctypes.byref(transferred), False):
-                error = ctypes.get_last_error()
-                if error == ERROR_OPERATION_ABORTED:
-                    raise TimeoutError("WinUSB control transfer cancelled")
-                raise OSError(error, "GetOverlappedResult")
-            if is_read:
-                return bytes(buffer.raw[:transferred.value])
-            return int(transferred.value)
-        finally:
-            self._kernel32.CloseHandle(event)
+        length = data if is_read else len(data)
+        buffer = ctypes.create_string_buffer(length if is_read else bytes(data))
+        setup = _WINUSB_SETUP_PACKET(request_type, request, value, index, length)
+        return self._request(session, self._winusb.WinUsb_ControlTransfer, (setup,), buffer, length, timeout_ms, is_read)
+
+    def _release_handles(self, session):
+        self._winusb.WinUsb_Free(session["interface"])
+        self._kernel32.CloseHandle(session["file"])
 
     def close(self, session):
         with session["lock"]:
             if session["closed"]:
                 return
             session["closed"] = True
-        self._kernel32.CancelIoEx(session["file"], None)
-        if session["in_pipe"] is not None:
-            self._winusb.WinUsb_AbortPipe(session["interface"], session["in_pipe"])
-        if session["out_pipe"] is not None:
-            self._winusb.WinUsb_AbortPipe(session["interface"], session["out_pipe"])
-        self._winusb.WinUsb_Free(session["interface"])
-        self._kernel32.CloseHandle(session["file"])
+            if session["active"] == 0:
+                self._release_handles(session)
+                return
+            self._kernel32.CancelIoEx(session["file"], None)
+            for pipe in (session["in_pipe"], session["out_pipe"]):
+                if pipe is not None:
+                    self._winusb.WinUsb_AbortPipe(session["interface"], pipe)
+            # The last request to complete owns final handle release.
 
 
 class WinUsbTransport:
-    def __init__(self, backend, session, in_pipe, out_pipe):
+    def __init__(self, backend, session, in_pipe, out_pipe, max_packet=0):
         self._backend = backend
         self._session = session
         self._in_pipe = in_pipe
         self._out_pipe = out_pipe
+        self.max_packet = max_packet
         self._closed = False
         self._lock = threading.Lock()
 
@@ -331,8 +314,7 @@ class WinUsbTransport:
         if not isinstance(interface_path, str) or not interface_path:
             raise ValueError("interface_path must be non-empty")
         backend = backend or _CtypesWinUsbBackend()
-        session, in_pipe, out_pipe = backend.open(interface_path)
-        return cls(backend, session, in_pipe, out_pipe)
+        return cls(backend, *backend.open(interface_path))
 
     @classmethod
     def open_first(cls, interface_paths, *, backend=None):

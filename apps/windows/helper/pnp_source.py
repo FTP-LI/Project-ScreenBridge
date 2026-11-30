@@ -23,7 +23,11 @@ _INSTANCE_ENUMERATED = 7
 
 
 def parse_usb_vid_pid(instance_id):
-    match = _USB_IDENTITY.search(instance_id or "")
+    # Composite interfaces describe functions of the same physical tablet.
+    parts = (instance_id or "").upper().split("\\")
+    if len(parts) != 3 or parts[0] != "USB" or "&MI_" in parts[1]:
+        return None
+    match = _USB_IDENTITY.fullmatch(parts[1])
     if match is None:
         return None
     return int(match.group(1), 16), int(match.group(2), 16)
@@ -124,7 +128,13 @@ def _cfg():
     return library
 
 
+class DeviceRemoved(OSError):
+    """Configuration Manager no longer has this devnode."""
+
+
 def _check(status, name):
+    if status == 0x0D:  # CR_NO_SUCH_DEVNODE
+        raise DeviceRemoved(name)
     if status != 0:
         raise OSError(f"{name} failed with CONFIGRET {status}")
 
@@ -137,13 +147,15 @@ def _interface_guid():
 def _present_instance_ids():
     library = _cfg()
     length = wintypes.ULONG(0)
-    _check(library.CM_Get_Device_ID_List_SizeW(ctypes.byref(length), "USB", _PRESENT_USB),
-           "CM_Get_Device_ID_List_SizeW")
-    buffer = ctypes.create_unicode_buffer(length.value)
-    _check(library.CM_Get_Device_ID_ListW("USB", buffer, length.value, _PRESENT_USB),
-           "CM_Get_Device_ID_ListW")
-    text = ctypes.wstring_at(ctypes.addressof(buffer), length.value)
-    return [item for item in text.split("\0") if item]
+    for _ in range(4):
+        _check(library.CM_Get_Device_ID_List_SizeW(ctypes.byref(length), "USB", _PRESENT_USB),
+               "CM_Get_Device_ID_List_SizeW")
+        buffer = ctypes.create_unicode_buffer(length.value)
+        status = library.CM_Get_Device_ID_ListW("USB", buffer, length.value, _PRESENT_USB)
+        if status != 0x1A:  # CR_BUFFER_SMALL: a device arrived between size and list.
+            break
+    _check(status, "CM_Get_Device_ID_ListW")
+    return [item for item in buffer[:length.value].split("\0") if item]
 
 
 def _problem_code(library, instance_id):
@@ -168,17 +180,21 @@ def _interface_present(library, instance_id):
     return length.value > 1
 
 
+def resolve_present_instance(device):
+    identity = (device.vendor_id, device.product_id)
+    matches = [instance for instance in _present_instance_ids()
+               if parse_usb_vid_pid(instance) == identity and stable_key(instance) == device.key]
+    if len(matches) != 1:
+        raise RuntimeError("selected USB instance is no longer present or unique")
+    return matches[0]
+
+
 def list_targets():
-    library = _cfg()
     devices = []
     for instance_id in _present_instance_ids():
-        if parse_usb_vid_pid(instance_id) not in INTERESTED_IDS:
-            continue
-        devices.append(device_from_instance(
-            instance_id,
-            _problem_code(library, instance_id),
-            _interface_present(library, instance_id),
-        ))
+        device = describe_target(instance_id)
+        if device is not None:
+            devices.append(device)
     return devices
 
 
@@ -239,11 +255,12 @@ def describe_target(instance_id):
     if identity not in INTERESTED_IDS:
         return None
     library = _cfg()
-    return device_from_instance(
-        instance_id,
-        _problem_code(library, instance_id),
-        _interface_present(library, instance_id),
-    )
+    try:
+        return device_from_instance(
+            instance_id, _problem_code(library, instance_id), _interface_present(library, instance_id))
+    except DeviceRemoved:
+        # Rapid unplug or AOA re-enumeration can retire an instance during its lookup.
+        return None
 
 
 def subscribe_described(register, describe, callback):

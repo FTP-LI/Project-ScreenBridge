@@ -1,0 +1,19 @@
+{
+  "frames": 2995,
+  "duration_s": 50.4236277,
+  "idr": {
+    "count": 50,
+    "median_bytes": 515150.0,
+    "p95_write_ms": 51.92326,
+    "median_write_ms": 41.3309,
+    "max_write_ms": 53.6554
+  },
+  "predicted": {
+    "count": 2945,
+    "median_bytes": 41103,
+    "p95_write_ms": 10.51057,
+    "median_write_ms": 2.39,
+    "max_write_ms": 34.5391
+  },
+  "mean_encoded_mbps": 25.679710942336662
+}

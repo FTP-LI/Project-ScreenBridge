@@ -1,0 +1,15 @@
+{
+  "cab_sha256": "6544eaf96f8c030e17460fbc940212416e707f29429cee686fed73373d831f73",
+  "symbol_guid": "6b51c2c3-d286-41dc-9e85-766a034dbc03",
+  "symbol_age": 1,
+  "members": [
+    "accessory/screenbridgeusb.cat",
+    "accessory/ScreenBridgeUsb.inf",
+    "bootstrap/screenbridgebootstrap.cat",
+    "bootstrap/ScreenBridgeBootstrap.inf",
+    "display/screenbridgeidd.cat",
+    "display/ScreenBridgeIdd.inf",
+    "display/ScreenBridgeIdd.pdb",
+    "display/UMDF/ScreenBridgeIdd.dll"
+  ]
+}

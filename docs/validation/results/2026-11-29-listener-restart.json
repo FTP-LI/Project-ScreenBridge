@@ -1,0 +1,8 @@
+{
+  "automatic": true,
+  "observed_s": 2.4076086,
+  "tablet_process_unchanged_during_probe": true,
+  "initial": "current 2100x1380@60 position -2100 0",
+  "final": "current 2100x1380@60 position -2100 0",
+  "pairing_unchanged": true
+}

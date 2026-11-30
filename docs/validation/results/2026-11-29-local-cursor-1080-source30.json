@@ -1,0 +1,29 @@
+{
+  "mode": [
+    1920,
+    1080
+  ],
+  "source_hz": 30,
+  "precise_source_timer": true,
+  "host_window_s": 30.6141156,
+  "surface_window_s": 30.599385932,
+  "endpoint_query_ms": [
+    597.8654,
+    441.4043
+  ],
+  "drawn": 918,
+  "bridge_published": 918,
+  "decoder_input": 920,
+  "decoder_output": 921,
+  "surface_updates": 918,
+  "surface_p95_ms": 49.95354165,
+  "surface_max_ms": 100.116667,
+  "source": "Tk numbered desktop",
+  "surface_intervals_over_40ms": 73,
+  "surface_intervals_over_25ms": 841,
+  "surface_p99_ms": 50.205838549999996,
+  "host_window_qpc_ns": [
+    1073714238891800,
+    1073744853007400
+  ]
+}

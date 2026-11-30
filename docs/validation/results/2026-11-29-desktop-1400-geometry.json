@@ -1,0 +1,47 @@
+[
+  {
+    "stage": 0,
+    "encoded": [
+      1400,
+      920
+    ],
+    "codec": "OMX.hisi.video.decoder.avc",
+    "decoder": [
+      1408,
+      920
+    ],
+    "panel": [
+      2800,
+      1840
+    ],
+    "edge_rgb": [
+      [
+        240,
+        2,
+        3
+      ],
+      [
+        1,
+        232,
+        0
+      ],
+      [
+        2,
+        0,
+        238
+      ],
+      [
+        225,
+        230,
+        0
+      ]
+    ],
+    "edges_match": true,
+    "center_box_pixels": [
+      190,
+      190
+    ],
+    "source_square_side": 96,
+    "expected_box_match": true
+  }
+]

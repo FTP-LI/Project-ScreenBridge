@@ -1,0 +1,72 @@
+{
+  "source_width": 2800,
+  "source_left": -2800,
+  "source_speed_px_s": 900,
+  "requested": 18,
+  "matched": 14,
+  "unmatched": [
+    "outside motion window -1507px",
+    "outside motion window -1507px",
+    "outside motion window -1515px",
+    "outside motion window -1542px"
+  ],
+  "samples": [
+    {
+      "lead_source_px": 73.0,
+      "lead_ms": 81.1111111111111
+    },
+    {
+      "lead_source_px": 67.0,
+      "lead_ms": 74.44444444444444
+    },
+    {
+      "lead_source_px": 87.0,
+      "lead_ms": 96.66666666666667
+    },
+    {
+      "lead_source_px": 99.0,
+      "lead_ms": 110.0
+    },
+    {
+      "lead_source_px": 89.0,
+      "lead_ms": 98.88888888888889
+    },
+    {
+      "lead_source_px": 83.0,
+      "lead_ms": 92.22222222222221
+    },
+    {
+      "lead_source_px": 56.0,
+      "lead_ms": 62.22222222222222
+    },
+    {
+      "lead_source_px": 97.0,
+      "lead_ms": 107.77777777777777
+    },
+    {
+      "lead_source_px": 106.0,
+      "lead_ms": 117.77777777777777
+    },
+    {
+      "lead_source_px": 98.0,
+      "lead_ms": 108.88888888888889
+    },
+    {
+      "lead_source_px": 88.0,
+      "lead_ms": 97.77777777777779
+    },
+    {
+      "lead_source_px": 72.0,
+      "lead_ms": 80.0
+    },
+    {
+      "lead_source_px": 67.0,
+      "lead_ms": 74.44444444444444
+    },
+    {
+      "lead_source_px": 87.0,
+      "lead_ms": 96.66666666666667
+    }
+  ],
+  "median_lead_ms": 96.66666666666667
+}

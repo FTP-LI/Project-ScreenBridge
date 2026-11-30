@@ -1,0 +1,92 @@
+[
+  {
+    "stage": 0,
+    "encoded": [
+      2100,
+      1380
+    ],
+    "codec": "OMX.hisi.video.decoder.avc",
+    "decoder": [
+      2112,
+      1380
+    ],
+    "panel": [
+      2800,
+      1840
+    ],
+    "edge_rgb": [
+      [
+        240,
+        0,
+        0
+      ],
+      [
+        0,
+        239,
+        0
+      ],
+      [
+        0,
+        0,
+        237
+      ],
+      [
+        241,
+        242,
+        2
+      ]
+    ],
+    "edges_match": true,
+    "center_box_pixels": [
+      128,
+      128
+    ],
+    "source_square_side": 96,
+    "expected_box_match": true
+  },
+  {
+    "stage": 1,
+    "encoded": [
+      2800,
+      1840
+    ],
+    "codec": "OMX.hisi.video.decoder.avc",
+    "decoder": [
+      2800,
+      1840
+    ],
+    "panel": [
+      2800,
+      1840
+    ],
+    "edge_rgb": [
+      [
+        0,
+        239,
+        0
+      ],
+      [
+        0,
+        0,
+        237
+      ],
+      [
+        239,
+        240,
+        0
+      ],
+      [
+        240,
+        0,
+        0
+      ]
+    ],
+    "edges_match": true,
+    "center_box_pixels": [
+      100,
+      100
+    ],
+    "source_square_side": 100,
+    "expected_box_match": true
+  }
+]

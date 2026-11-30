@@ -1,0 +1,10 @@
+{
+  "scope": "whole 1.0.9.0 ETL, includes source startup and exit; no paired tablet timestamps",
+  "pairs": 2253,
+  "processing_over_25ms": 172,
+  "scheduled_over_25ms": 157,
+  "both": 155,
+  "before_scheduled_gap_previous_finished_before_own_target": 152,
+  "previous_finished_lead_ms_median": 8.0856,
+  "previous_notified_lead_ms_median": 11.2077
+}

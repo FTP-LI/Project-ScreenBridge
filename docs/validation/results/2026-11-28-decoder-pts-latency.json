@@ -1,0 +1,18 @@
+[
+  {
+    "pattern_hz": 60,
+    "matched": 1960,
+    "surface_submitted": 1960,
+    "median_upper_ms": 13,
+    "p95_upper_ms": 22,
+    "maximum_us": 90507
+  },
+  {
+    "pattern_hz": 30,
+    "matched": 1213,
+    "surface_submitted": 1213,
+    "median_upper_ms": 13,
+    "p95_upper_ms": 17,
+    "maximum_us": 48261
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "width": 1400,
+    "height": 920,
+    "frames": 2327,
+    "elapsed_s": 39.01432149996981,
+    "encoded_payload_bytes": 56298633,
+    "sent_per_second": 59.64476403881074
+  },
+  {
+    "width": 2100,
+    "height": 1380,
+    "frames": 2284,
+    "elapsed_s": 39.00496180006303,
+    "encoded_payload_bytes": 97838471,
+    "sent_per_second": 58.55665265633741
+  },
+  {
+    "width": 2800,
+    "height": 1840,
+    "frames": 2174,
+    "elapsed_s": 39.00050750002265,
+    "encoded_payload_bytes": 160812533,
+    "sent_per_second": 55.74286437166843
+  }
+]

@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.5)
+project(screenbridge_decoder)
+add_library(screenbridge_decoder SHARED decoder.cpp)
+target_compile_features(screenbridge_decoder PRIVATE cxx_std_17)
+target_link_libraries(screenbridge_decoder PRIVATE z libhilog_ndk.z.so libace_napi.z.so libnative_media_vdec.so libnative_media_core.so libnative_media_codecbase.so libnative_window.so)

@@ -1,0 +1,38 @@
+[
+  {
+    "before": {
+      "mode": "current 2100x1380@60 position 2560 0",
+      "decoded": 38,
+      "free_mib": 14570
+    },
+    "stopped_20s": {
+      "mode": "current 2100x1380@60 position 2560 0",
+      "decoded": null,
+      "free_mib": 14572
+    },
+    "restarted": {
+      "mode": "current 2100x1380@60 position 2560 0",
+      "decoded": 15,
+      "free_mib": 14591
+    },
+    "observed_seconds": 4.73
+  },
+  {
+    "before": {
+      "mode": "current 2100x1380@60 position 2560 0",
+      "decoded": 34,
+      "free_mib": 14585
+    },
+    "stopped_20s": {
+      "mode": null,
+      "decoded": null,
+      "free_mib": 15077
+    },
+    "restarted": {
+      "mode": "current 2100x1380@60 position 2560 0",
+      "decoded": 40,
+      "free_mib": 14616
+    },
+    "observed_seconds": 3.75
+  }
+]

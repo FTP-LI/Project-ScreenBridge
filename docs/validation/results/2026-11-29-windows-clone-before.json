@@ -1,0 +1,44 @@
+{
+  "topology": [
+    "clone-validate 0",
+    "clone-apply 0",
+    "clone-paths 2 desktops 1",
+    "restore 0 desktops 2"
+  ],
+  "samples": [
+    {
+      "colors": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "match": false,
+      "panel": [
+        2800,
+        1840
+      ]
+    }
+  ],
+  "primary": [
+    2560,
+    1600
+  ],
+  "exit": 0
+}

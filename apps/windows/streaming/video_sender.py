@@ -38,10 +38,14 @@ class VideoSender:
         for packet in split_access_unit(access_unit, timestamp_us, keyframe, payload):
             self._send(packet)
 
+    def send_cursor(self, payload):
+        self._send(payload)
+
     def send_stop(self, access_unit):
         self._send(encode_stop(access_unit))
 
     def _send(self, payload):
         frame = encode_frame(self.sequence, payload)
-        write_all(self.transport.write, frame, self.timeout_ms)
+        write_all(self.transport.write, frame, self.timeout_ms,
+                  max_packet=getattr(self.transport, "max_packet", 0))
         self.sequence = (self.sequence + 1) & 0xFFFFFFFF

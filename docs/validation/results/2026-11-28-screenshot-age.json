@@ -1,0 +1,117 @@
+{
+  "requested": 18,
+  "matched": 18,
+  "offset_interval_width_ms": 240.926596,
+  "upper_ms_median": 339.5160565,
+  "upper_ms_max": 438.806653,
+  "samples": [
+    {
+      "source_id": 206,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 438.806653,
+      "device_capture_ms": 543.158854
+    },
+    {
+      "source_id": 269,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 375.32957,
+      "device_capture_ms": 502.265625
+    },
+    {
+      "source_id": 329,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 360.368357,
+      "device_capture_ms": 484.183854
+    },
+    {
+      "source_id": 387,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 330.324261,
+      "device_capture_ms": 449.534375
+    },
+    {
+      "source_id": 445,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 342.781194,
+      "device_capture_ms": 443.196354
+    },
+    {
+      "source_id": 501,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 362.3159,
+      "device_capture_ms": 458.130209
+    },
+    {
+      "source_id": 557,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 336.250919,
+      "device_capture_ms": 446.682813
+    },
+    {
+      "source_id": 617,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 289.298315,
+      "device_capture_ms": 435.332292
+    },
+    {
+      "source_id": 670,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 353.946589,
+      "device_capture_ms": 454.067708
+    },
+    {
+      "source_id": 725,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 318.156698,
+      "device_capture_ms": 426.110417
+    },
+    {
+      "source_id": 779,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 324.754743,
+      "device_capture_ms": 454.4
+    },
+    {
+      "source_id": 838,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 326.841489,
+      "device_capture_ms": 440.330729
+    },
+    {
+      "source_id": 895,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 327.9512,
+      "device_capture_ms": 471.559896
+    },
+    {
+      "source_id": 951,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 353.694955,
+      "device_capture_ms": 472.053645
+    },
+    {
+      "source_id": 1010,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 356.99693,
+      "device_capture_ms": 452.565104
+    },
+    {
+      "source_id": 1071,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 336.03783,
+      "device_capture_ms": 453.486979
+    },
+    {
+      "source_id": 1126,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 388.537422,
+      "device_capture_ms": 504.582813
+    },
+    {
+      "source_id": 1185,
+      "age_lower_ms": 0.0,
+      "age_upper_ms": 319.968434,
+      "device_capture_ms": 435.967187
+    }
+  ]
+}

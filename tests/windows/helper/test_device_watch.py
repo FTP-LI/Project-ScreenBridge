@@ -68,6 +68,53 @@ class DeviceWatchTests(unittest.TestCase):
         )
         self.assertTrue(all(item is device for _, item in watch.events))
 
+    def test_removal_of_later_snapshot_item_during_replay_is_delivered_last(self):
+        a, b = accessory("a"), accessory("b")
+        bus = Bus([a, b])
+        forwarded = []
+        def deliver(kind, device):
+            forwarded.append((kind, device.key))
+            if device is a:
+                bus.callback("remove", b)
+        watch = DeviceWatch(bus.subscribe, bus.enumerate_present, deliver)
+        watch.start()
+        self.assertEqual(forwarded, [("arrive", "a"), ("arrive", "b"), ("remove", "b")])
+        bus.callback("arrive", b)
+        self.assertEqual(forwarded[-1], ("arrive", "b"))
+
+    def test_snapshot_failure_unsubscribes_and_late_old_notification_is_ignored(self):
+        bus = Bus([])
+        attempts = []
+        def enumerate_present():
+            if not attempts:
+                attempts.append(1)
+                raise OSError("snapshot failed")
+            return []
+        watch = DeviceWatch(bus.subscribe, enumerate_present)
+        with self.assertRaises(OSError):
+            watch.start()
+        self.assertEqual(bus.stopped, 1)
+        stale = bus.callback
+        watch.start()
+        stale("arrive", accessory("old"))
+        bus.callback("arrive", accessory("new"))
+        self.assertEqual([device.key for _, device in watch.events], ["new"])
+        watch.stop()
+
+    def test_started_notification_replaces_not_ready_snapshot_once(self):
+        ready = accessory()
+        late = DeviceSeen(ready.key, ready.vendor_id, ready.product_id, 28, False)
+        bus = Bus([late])
+        machine = SessionMachine((ready.key,))
+        watch = DeviceWatch(bus.subscribe, bus.enumerate_present,
+                            lambda kind, device: apply_presence(machine, kind, device))
+        watch.start()
+        self.assertEqual(machine.phase, "needs_setup")
+        bus.callback("arrive", ready)
+        bus.callback("arrive", ready)
+        self.assertEqual(machine.phase, "waiting_tablet")
+        self.assertEqual(len(watch.events), 2)
+
     def test_stop_unsubscribes_once(self):
         bus = Bus([])
         watch = DeviceWatch(bus.subscribe, bus.enumerate_present)

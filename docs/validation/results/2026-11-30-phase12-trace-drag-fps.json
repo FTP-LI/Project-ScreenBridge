@@ -1,0 +1,20 @@
+{
+  "host_window_qpc_ns": [
+    1088683517918700,
+    1088733941546400
+  ],
+  "surface_updates": 2872,
+  "duration_s": 50.41585881,
+  "surface_fps": 56.96620206002199,
+  "p99_ms": 66.69656651,
+  "max_ms": 83.448957,
+  "intervals_over_25ms": 65,
+  "motion": "bidirectional caption drag",
+  "window_size": [
+    960,
+    640
+  ],
+  "source_width": 2800,
+  "source_left": -2800,
+  "source_speed_px_s": 900
+}

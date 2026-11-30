@@ -1,0 +1,41 @@
+{
+  "mode": [
+    2100,
+    1380
+  ],
+  "source_hz": null,
+  "precise_source_timer": false,
+  "host_window_s": 30.4710111,
+  "surface_window_s": 30.516238543,
+  "endpoint_query_ms": [
+    550.1995,
+    462.2075
+  ],
+  "drawn": 1829,
+  "bridge_published": 1688,
+  "decoder_input": 1805,
+  "decoder_output": 1806,
+  "surface_updates": 1804,
+  "surface_p95_ms": 16.68125,
+  "surface_max_ms": 50.058334,
+  "source": "DXGI output vblank",
+  "dxgi_adapters": {
+    "source": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "source_luid": "00000000:0000ea34",
+    "output": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "output_luid": "00000000:0000ea34"
+  },
+  "source_phase_delay_ms": 0,
+  "surface_intervals_over_40ms": 4,
+  "surface_intervals_over_25ms": 23,
+  "surface_p99_ms": 33.3903381,
+  "host_window_qpc_ns": [
+    1060180699342300,
+    1060211170353400
+  ],
+  "dxgi_statistics_errors": [],
+  "dxgi_window_s": 30.4663632,
+  "dxgi_present_delta": 1798,
+  "dxgi_present_refresh_delta": 4936,
+  "dxgi_distinct_observed_presents": 377
+}

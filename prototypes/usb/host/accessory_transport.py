@@ -160,11 +160,7 @@ def _exchange(transport, sequence, payload, timeout_ms):
     reader = FrameReader(transport.read)
     frame = encode_frame(sequence, payload)
     packet = getattr(transport, "max_packet", 0) or 0
-    if packet and len(frame) > 1 and len(frame) % packet == 0:
-        write_all(transport.write, frame[:-1], timeout_ms)
-        write_all(transport.write, frame[-1:], timeout_ms)
-    else:
-        write_all(transport.write, frame, timeout_ms)
+    write_all(transport.write, frame, timeout_ms, max_packet=packet)
     verify_echo(sequence, payload, reader.read_frame(timeout_ms))
 
 

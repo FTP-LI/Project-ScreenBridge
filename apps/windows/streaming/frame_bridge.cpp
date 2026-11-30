@@ -3,9 +3,14 @@
 #include <sddl.h>
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <limits>
 #include <utility>
+#if defined(_M_X64)
+#include <intrin.h>
+#include <wmmintrin.h>
+#endif
 
 #pragma comment(lib, "advapi32.lib")
 
@@ -164,25 +169,106 @@ namespace screenbridge
         return std::unique_ptr<FrameBridge>(new FrameBridge(mapping, event, view, header->capacity));
     }
 
+    // Slicing-by-8 IEEE CRC32. The shared header keeps the original wire checksum.
+    static constexpr auto MakeCrcTables()
+    {
+        std::array<std::array<uint32_t, 256>, 8> tables{};
+        for (uint32_t value = 0; value < 256; ++value)
+        {
+            uint32_t crc = value;
+            for (unsigned bit = 0; bit < 8; ++bit)
+                crc = (crc >> 1) ^ ((0u - (crc & 1u)) & 0xEDB88320u);
+            tables[0][value] = crc;
+        }
+        for (size_t slice = 1; slice < tables.size(); ++slice)
+            for (size_t value = 0; value < 256; ++value)
+            {
+                const auto previous = tables[slice - 1][value];
+                tables[slice][value] = tables[0][previous & 255] ^ (previous >> 8);
+            }
+        return tables;
+    }
+
     uint32_t FrameBridge::Checksum(const uint8_t* data, uint32_t bytes)
     {
+        static constexpr auto table = MakeCrcTables();
         uint32_t crc = 0xFFFFFFFFu;
-        for (uint32_t index = 0; index < bytes; ++index)
+#if defined(_M_X64)
+        static const bool canFold = [] {
+            int features[4]{};
+            __cpuid(features, 1);
+            return (features[2] & (1 << 1)) != 0; // PCLMULQDQ
+        }();
+        if (canFold && bytes >= 64)
         {
-            crc ^= data[index];
-            for (int bit = 0; bit < 8; ++bit)
+            // Fold each 128-bit block modulo the reflected IEEE polynomial.
+            const __m128i factors = _mm_set_epi64x(0xccaa009e, 0x1751997d0);
+            __m128i block = _mm_xor_si128(_mm_loadu_si128(reinterpret_cast<const __m128i*>(data)),
+                                          _mm_cvtsi32_si128(-1));
+            data += 16;
+            bytes -= 16;
+            if (bytes >= 112)
             {
-                const uint32_t mask = 0u - (crc & 1u);
-                crc = (crc >> 1) ^ (0xEDB88320u & mask);
+                // Four independent chains span 512 bits per step. Fold them back
+                // in stream order before running the 128-bit tail.
+                const __m128i wide = _mm_set_epi64x(0x1c6e41596, 0x154442bd4);
+                auto fold = [](__m128i value, __m128i by, __m128i next) {
+                    return _mm_xor_si128(next, _mm_xor_si128(_mm_clmulepi64_si128(value, by, 0),
+                                                             _mm_clmulepi64_si128(value, by, 0x11)));
+                };
+                __m128i lanes[4] = {block};
+                for (int i = 1; i < 4; ++i)
+                    lanes[i] = _mm_loadu_si128(reinterpret_cast<const __m128i*>(data + (i-1)*16));
+                data += 48;
+                bytes -= 48;
+                while (bytes >= 64)
+                {
+                    for (int i = 0; i < 4; ++i)
+                        lanes[i] = fold(lanes[i], wide, _mm_loadu_si128(reinterpret_cast<const __m128i*>(data + i*16)));
+                    data += 64;
+                    bytes -= 64;
+                }
+                block = lanes[0];
+                for (int i = 1; i < 4; ++i)
+                    block = fold(block, factors, lanes[i]);
             }
+            while (bytes >= 16)
+            {
+                const __m128i low = _mm_clmulepi64_si128(block, factors, 0x00);
+                const __m128i high = _mm_clmulepi64_si128(block, factors, 0x11);
+                block = _mm_xor_si128(_mm_xor_si128(low, high),
+                                      _mm_loadu_si128(reinterpret_cast<const __m128i*>(data)));
+                data += 16;
+                bytes -= 16;
+            }
+            uint8_t remaining[16];
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(remaining), block);
+            crc = 0;
+            for (const uint8_t value : remaining)
+                crc = table[0][(crc ^ value) & 255] ^ (crc >> 8);
         }
-        return crc ^ 0xFFFFFFFFu;
+#endif
+        while (bytes >= 8)
+        {
+            uint32_t low;
+            std::memcpy(&low, data, sizeof(low)); // Windows targets are little endian.
+            low ^= crc;
+            crc = table[7][low & 255] ^ table[6][(low >> 8) & 255] ^
+                  table[5][(low >> 16) & 255] ^ table[4][low >> 24] ^
+                  table[3][data[4]] ^ table[2][data[5]] ^ table[1][data[6]] ^ table[0][data[7]];
+            bytes -= 8;
+            data += 8;
+        }
+        while (bytes--)
+            crc = table[0][(crc ^ *data++) & 255] ^ (crc >> 8);
+        return ~crc;
     }
 
     bool FrameBridge::Publish(uint32_t width, uint32_t height, uint32_t stride,
-                              const uint8_t* data, uint32_t bytes)
+                              const uint8_t* data, uint32_t bytes, uint32_t sourcePitch, bool swapRedBlue)
     {
-        if (data == nullptr || !ValidDimensions(width, height, stride, bytes, capacity_))
+        if (data == nullptr || !ValidDimensions(width, height, stride, bytes, capacity_) ||
+            (sourcePitch && sourcePitch < stride) || (swapRedBlue && width * uint64_t{4} != stride))
         {
             return false;
         }
@@ -195,12 +281,25 @@ namespace screenbridge
         auto* header = static_cast<SharedFrameHeader*>(view_);
         InterlockedIncrement64(&header->sequence);
         uint8_t* payload = reinterpret_cast<uint8_t*>(header + 1);
-        std::memcpy(payload, data, bytes);
+        if ((!sourcePitch || sourcePitch == stride) && !swapRedBlue)
+            std::memcpy(payload, data, bytes);
+        else
+        {
+            if (!sourcePitch) sourcePitch = stride;
+            for (uint32_t y = 0; y < height; ++y)
+            {
+                auto* row = payload + static_cast<size_t>(y) * stride;
+                std::memcpy(row, data + static_cast<size_t>(y) * sourcePitch, stride);
+                if (swapRedBlue)
+                    for (uint32_t x = 0; x < stride; x += 4)
+                        std::swap(row[x], row[x + 2]);
+            }
+        }
         header->width = width;
         header->height = height;
         header->stride = stride;
         header->bytes = bytes;
-        header->crc32 = Checksum(data, bytes);
+        header->crc32 = Checksum(payload, bytes);
         MemoryBarrier();
         InterlockedIncrement64(&header->sequence);
         SetEvent(event_);
@@ -208,38 +307,43 @@ namespace screenbridge
         return true;
     }
 
-    bool FrameBridge::Latest(FrameView& out) const
+    bool FrameBridge::Latest(FrameView& out, uint64_t previousSequence) const
     {
         EnterCriticalSection(&lock_);
+        // Keep the reusable candidate private through validation and release the lock
+        // even if a larger display mode requires an allocation that fails.
+        const std::unique_ptr<CRITICAL_SECTION, decltype(&LeaveCriticalSection)> guard(&lock_, LeaveCriticalSection);
         if (closed_)
         {
-            LeaveCriticalSection(&lock_);
             return false;
         }
         const auto* header = static_cast<const SharedFrameHeader*>(view_);
         const LONG64 first = header->sequence;
-        if (first == 0 || (first & 1) != 0 || header->bytes > capacity_)
+        if (first == 0 || static_cast<uint64_t>(first) == previousSequence ||
+            (first & 1) != 0 || header->bytes > capacity_)
         {
-            LeaveCriticalSection(&lock_);
             return false;
         }
         const uint8_t* payload = reinterpret_cast<const uint8_t*>(header + 1);
-        FrameView candidate;
+        auto& candidate = scratch_;
         candidate.sequence = static_cast<uint64_t>(first);
         candidate.width = header->width;
         candidate.height = header->height;
         candidate.stride = header->stride;
         candidate.bytes = header->bytes;
-        candidate.payload.assign(payload, payload + header->bytes);
-        const uint32_t crc = Checksum(candidate.payload.data(), candidate.bytes);
-        const LONG64 second = header->sequence;
-        const uint32_t final_crc = header->crc32;
-        LeaveCriticalSection(&lock_);
-        if (first != second || (second & 1) != 0 || crc != final_crc)
+        if (!ValidDimensions(candidate.width, candidate.height, candidate.stride, candidate.bytes, capacity_))
         {
             return false;
         }
-        out = std::move(candidate);
+        const uint32_t final_crc = header->crc32;
+        candidate.payload.assign(payload, payload + candidate.bytes);
+        MemoryBarrier();
+        const LONG64 second = header->sequence;
+        if (first != second || (second & 1) != 0 || Checksum(candidate.payload.data(), candidate.bytes) != final_crc)
+        {
+            return false;
+        }
+        std::swap(out, candidate);
         return true;
     }
 

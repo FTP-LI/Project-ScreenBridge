@@ -1,0 +1,31 @@
+{
+  "observed_s": 30.2617284,
+  "sample_count": 30437,
+  "poll_interval_ms": {
+    "median": 1.0089000000000001,
+    "p95": 1.23283,
+    "maximum": 2.4124000000000003
+  },
+  "complete_sequences": 1695,
+  "write_upper_ms": {
+    "median": 3.0329,
+    "p95": 4.6533,
+    "maximum": 7.320600000000001
+  },
+  "preceding_outside_write_lower_ms": {
+    "median": 14.5785,
+    "p95": 27.76554,
+    "maximum": 35.2826
+  },
+  "intervals_proven_over_25ms": 123,
+  "long_interval_write_upper_ms": {
+    "median": 3.0279000000000003,
+    "p95": 4.031459999999999,
+    "maximum": 5.7957
+  },
+  "long_interval_preceding_outside_write_lower_ms": {
+    "median": 28.7646,
+    "p95": 34.1999,
+    "maximum": 35.2826
+  }
+}

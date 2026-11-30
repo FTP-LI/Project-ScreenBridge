@@ -40,6 +40,18 @@ class VideoSenderTests(unittest.TestCase):
         self.assertEqual(messages[3].kind, "stop")
         self.assertEqual([sequence for sequence, _ in frames], [0, 1, 2, 3])
 
+    def test_packet_aligned_video_frame_ends_with_short_write(self):
+        transport = FakeTransport()
+        transport.max_packet = 512
+        sender = VideoSender(transport)
+        # 16 bytes of SBP1 and 22 bytes of SBV1 precede the picture.
+        picture = bytes(512 - 16 - 22)
+        sender.send_access_unit(1, 1, True, picture)
+        self.assertEqual([len(data) for data, _ in transport.writes], [511, 1])
+        reader = FrameReader(lambda size, timeout: transport.writes.pop(0)[0])
+        _, payload = reader.read_frame(500)
+        self.assertEqual(AccessAssembler(1024).push(payload).payload, picture)
+
     def test_large_access_unit_is_split_without_unbounded_payload(self):
         transport = FakeTransport()
         sender = VideoSender(transport, timeout_ms=100)

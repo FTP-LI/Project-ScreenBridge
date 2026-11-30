@@ -52,6 +52,16 @@ class PnpSourceTests(unittest.TestCase):
         self.assertEqual((device.vendor_id, device.product_id), (0x12D1, 0x107E))
         self.assertEqual(device.problem_code, 39)
 
+    def test_removal_during_status_lookup_preserves_other_snapshot_devices(self):
+        old = r"USB\VID_12D1&PID_107E\old"
+        new = r"USB\VID_18D1&PID_2D00\new"
+        with patch.object(pnp_source, "_present_instance_ids", return_value=[old, new]), \
+             patch.object(pnp_source, "_cfg"), \
+             patch.object(pnp_source, "_problem_code", side_effect=[pnp_source.DeviceRemoved(), 0]), \
+             patch.object(pnp_source, "_interface_present", return_value=True):
+            found = pnp_source.list_targets()
+        self.assertEqual([d.key for d in found], [stable_key(new)])
+
     def test_only_started_and_removed_instances_are_delivered(self):
         self.assertEqual(_kind_for_action(8), "arrive")
         self.assertEqual(_kind_for_action(9), "remove")

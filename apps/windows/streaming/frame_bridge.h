@@ -49,8 +49,9 @@ namespace screenbridge
         FrameBridge& operator=(const FrameBridge&) = delete;
 
         bool Publish(uint32_t width, uint32_t height, uint32_t stride,
-                     const uint8_t* data, uint32_t bytes);
-        bool Latest(FrameView& out) const;
+                     const uint8_t* data, uint32_t bytes,
+                     uint32_t sourcePitch = 0, bool swapRedBlue = false);
+        bool Latest(FrameView& out, uint64_t previousSequence = 0) const;
         bool Wait(uint32_t timeout_ms) const;
         void Close();
 
@@ -71,6 +72,7 @@ namespace screenbridge
         void* view_ = nullptr;
         uint32_t capacity_ = 0;
         mutable CRITICAL_SECTION lock_;
+        mutable FrameView scratch_;
         bool closed_ = false;
     };
 }

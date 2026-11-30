@@ -1,0 +1,8 @@
+{
+  "distinct_acquisitions": 1821,
+  "reported_updates": 1821,
+  "acquisitions_per_second": 60.00742589423966,
+  "coalesced_acquisitions": 0,
+  "acquisition_timestamp_p95_ms": 20.90524,
+  "acquisition_timestamp_max_ms": 24.858
+}

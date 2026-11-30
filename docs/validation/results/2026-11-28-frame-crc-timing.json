@@ -1,0 +1,38 @@
+{
+  "1080p": [
+    {
+      "version": "table",
+      "result": "1920x1080 BGRA publish+read: n=30 median_ms=9.298 p95_ms=11.979"
+    },
+    {
+      "version": "fold",
+      "result": "1920x1080 BGRA publish+read: n=30 median_ms=3.505 p95_ms=6.511"
+    },
+    {
+      "version": "fold",
+      "result": "1920x1080 BGRA publish+read: n=30 median_ms=3.454 p95_ms=3.847"
+    },
+    {
+      "version": "table",
+      "result": "1920x1080 BGRA publish+read: n=30 median_ms=9.152 p95_ms=11.395"
+    }
+  ],
+  "native": [
+    {
+      "version": "table",
+      "result": "2800x1840 BGRA publish+read: n=30 median_ms=22.857 p95_ms=29.973"
+    },
+    {
+      "version": "fold",
+      "result": "2800x1840 BGRA publish+read: n=30 median_ms=8.435 p95_ms=9.353"
+    },
+    {
+      "version": "fold",
+      "result": "2800x1840 BGRA publish+read: n=30 median_ms=8.518 p95_ms=9.509"
+    },
+    {
+      "version": "table",
+      "result": "2800x1840 BGRA publish+read: n=30 median_ms=22.986 p95_ms=24.464"
+    }
+  ]
+}

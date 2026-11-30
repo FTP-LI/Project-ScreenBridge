@@ -1,0 +1,50 @@
+{
+  "excluded_nonconsecutive_intervals": 0,
+  "all": {
+    "count": 2253,
+    "until_next_acquire": {
+      "median_ms": 14.2569,
+      "max_ms": 204.2424
+    },
+    "queue_copy_and_finish": {
+      "median_ms": 0.5986,
+      "max_ms": 5.9885
+    },
+    "map_readback": {
+      "median_ms": 2.2625,
+      "max_ms": 24.1545
+    },
+    "publish_and_unmap": {
+      "median_ms": 0.3417,
+      "max_ms": 2.1319
+    },
+    "total": {
+      "median_ms": 17.8353,
+      "max_ms": 213.0361
+    }
+  },
+  "over_25_ms": {
+    "count": 172,
+    "until_next_acquire": {
+      "median_ms": 31.5908,
+      "max_ms": 204.2424
+    },
+    "queue_copy_and_finish": {
+      "median_ms": 0.6011,
+      "max_ms": 0.914
+    },
+    "map_readback": {
+      "median_ms": 2.4393000000000002,
+      "max_ms": 24.1545
+    },
+    "publish_and_unmap": {
+      "median_ms": 0.35275,
+      "max_ms": 0.6514
+    },
+    "total": {
+      "median_ms": 35.610699999999994,
+      "max_ms": 213.0361
+    }
+  },
+  "scope": "complete driver-only trace, without a synchronized tablet sample"
+}

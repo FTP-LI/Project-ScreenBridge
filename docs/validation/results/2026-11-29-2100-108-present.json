@@ -1,0 +1,23 @@
+{
+  "mode": [
+    2100,
+    1380
+  ],
+  "source_hz": null,
+  "precise_source_timer": false,
+  "host_window_s": 30.6870785,
+  "surface_window_s": 30.682932289,
+  "endpoint_query_ms": [
+    519.1368,
+    532.7005
+  ],
+  "drawn": 5061,
+  "bridge_published": 1712,
+  "decoder_input": 1682,
+  "decoder_output": 1681,
+  "surface_updates": 1684,
+  "surface_p95_ms": 33.4093785,
+  "surface_max_ms": 50.073441,
+  "source": "DXGI Present(1)",
+  "surface_intervals_over_40ms": 3
+}

@@ -1,0 +1,7 @@
+{
+  "hub_port": 5,
+  "speed_code": 2,
+  "superspeed_active": true,
+  "superspeedplus_active": false,
+  "port_protocol_mask": 4
+}

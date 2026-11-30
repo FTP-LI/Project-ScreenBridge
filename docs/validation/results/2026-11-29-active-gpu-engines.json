@@ -1,0 +1,116 @@
+[
+  {
+    "name": "pythonw",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 5.76
+  },
+  {
+    "name": "pythonw",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "videoencode",
+    "util": 24.36
+  },
+  {
+    "name": "dwm",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 3.34
+  },
+  {
+    "name": "dwm",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "copy",
+    "util": 0.02
+  },
+  {
+    "name": "present_cadence",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 0.66
+  },
+  {
+    "name": "present_cadence",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "copy",
+    "util": 0.01
+  },
+  {
+    "name": "WUDFHost",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 9.86
+  },
+  {
+    "name": "pythonw",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 4.5
+  },
+  {
+    "name": "pythonw",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "videoencode",
+    "util": 20.66
+  },
+  {
+    "name": "dwm",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 1.8
+  },
+  {
+    "name": "dwm",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "copy",
+    "util": 0.01
+  },
+  {
+    "name": "present_cadence",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 0.6
+  },
+  {
+    "name": "WUDFHost",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 8.01
+  },
+  {
+    "name": "pythonw",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 5.2
+  },
+  {
+    "name": "pythonw",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "videoencode",
+    "util": 21.36
+  },
+  {
+    "name": "dwm",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 1.77
+  },
+  {
+    "name": "dwm",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "copy",
+    "util": 0.03
+  },
+  {
+    "name": "present_cadence",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 0.62
+  },
+  {
+    "name": "WUDFHost",
+    "luid": "0x00000000:0x0000ea34",
+    "engine": "3d",
+    "util": 7.77
+  }
+]

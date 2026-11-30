@@ -1,0 +1,105 @@
+{
+  "source_speed_px_s": 900,
+  "requested": 24,
+  "matched": 24,
+  "unmatched": [],
+  "samples": [
+    {
+      "lead_source_px": 128.25,
+      "lead_ms": 142.5
+    },
+    {
+      "lead_source_px": 134.25,
+      "lead_ms": 149.16666666666666
+    },
+    {
+      "lead_source_px": 128.25,
+      "lead_ms": 142.5
+    },
+    {
+      "lead_source_px": 132.0,
+      "lead_ms": 146.66666666666666
+    },
+    {
+      "lead_source_px": 78.0,
+      "lead_ms": 86.66666666666667
+    },
+    {
+      "lead_source_px": 114.75,
+      "lead_ms": 127.5
+    },
+    {
+      "lead_source_px": 117.0,
+      "lead_ms": 130.0
+    },
+    {
+      "lead_source_px": 105.0,
+      "lead_ms": 116.66666666666667
+    },
+    {
+      "lead_source_px": 110.25,
+      "lead_ms": 122.5
+    },
+    {
+      "lead_source_px": 119.25,
+      "lead_ms": 132.5
+    },
+    {
+      "lead_source_px": 120.75,
+      "lead_ms": 134.16666666666666
+    },
+    {
+      "lead_source_px": 99.0,
+      "lead_ms": 110.0
+    },
+    {
+      "lead_source_px": 114.75,
+      "lead_ms": 127.5
+    },
+    {
+      "lead_source_px": 117.0,
+      "lead_ms": 130.0
+    },
+    {
+      "lead_source_px": 141.75,
+      "lead_ms": 157.5
+    },
+    {
+      "lead_source_px": 147.0,
+      "lead_ms": 163.33333333333334
+    },
+    {
+      "lead_source_px": 39.0,
+      "lead_ms": 43.333333333333336
+    },
+    {
+      "lead_source_px": 129.0,
+      "lead_ms": 143.33333333333334
+    },
+    {
+      "lead_source_px": 117.0,
+      "lead_ms": 130.0
+    },
+    {
+      "lead_source_px": 123.0,
+      "lead_ms": 136.66666666666666
+    },
+    {
+      "lead_source_px": 122.25,
+      "lead_ms": 135.83333333333334
+    },
+    {
+      "lead_source_px": 113.25,
+      "lead_ms": 125.83333333333333
+    },
+    {
+      "lead_source_px": 100.5,
+      "lead_ms": 111.66666666666666
+    },
+    {
+      "lead_source_px": 110.25,
+      "lead_ms": 122.5
+    }
+  ],
+  "median_lead_ms": 130.0
+}

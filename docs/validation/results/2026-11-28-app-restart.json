@@ -1,0 +1,20 @@
+[
+  {
+    "app_absent_s": 2,
+    "observed_after_start_s": 10.252,
+    "decoder_output": 6,
+    "service": "Running"
+  },
+  {
+    "app_absent_s": 8,
+    "observed_after_start_s": 3.172,
+    "decoder_output": 13,
+    "service": "Running"
+  },
+  {
+    "app_absent_s": 15,
+    "observed_after_start_s": 3.827,
+    "decoder_output": 31,
+    "service": "Running"
+  }
+]

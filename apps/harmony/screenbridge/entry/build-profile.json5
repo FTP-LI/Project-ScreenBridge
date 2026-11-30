@@ -1,1 +1,1 @@
-{"apiType": "stageMode", "buildOption": {}, "targets": [{"name": "default"}]}
+{"apiType": "stageMode", "buildOption": {"externalNativeOptions": {"path": "./src/main/cpp/CMakeLists.txt", "abiFilters": ["arm64-v8a"]}}, "targets": [{"name": "default"}]}

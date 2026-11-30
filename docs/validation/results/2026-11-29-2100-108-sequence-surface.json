@@ -1,0 +1,27 @@
+{
+  "mode": [
+    2100,
+    1380
+  ],
+  "source_hz": null,
+  "precise_source_timer": false,
+  "host_window_s": 30.2624792,
+  "surface_window_s": 30.249575517,
+  "endpoint_query_ms": [
+    823.0182,
+    533.8775
+  ],
+  "drawn": 1815,
+  "bridge_published": 1696,
+  "decoder_input": 1670,
+  "decoder_output": 1670,
+  "surface_updates": 1673,
+  "surface_p95_ms": 33.4142207,
+  "surface_max_ms": 50.38646,
+  "source": "DXGI output vblank",
+  "surface_intervals_over_40ms": 6,
+  "host_window_qpc_ns": [
+    1055612552617600,
+    1055642815096800
+  ]
+}

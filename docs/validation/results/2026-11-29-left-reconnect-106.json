@@ -1,0 +1,18 @@
+[
+  {
+    "trial": 1,
+    "stopped_display_absent": true,
+    "mode": "current 2100x1380@60 position -2100 0",
+    "decoder_output": 3,
+    "observed_seconds": 2.52,
+    "monitor_container": "{B2D8F313-327B-4B18-92FE-A910E273BF6E}"
+  },
+  {
+    "trial": 2,
+    "stopped_display_absent": true,
+    "mode": "current 2100x1380@60 position -2100 0",
+    "decoder_output": 5,
+    "observed_seconds": 2.96,
+    "monitor_container": "{B2D8F313-327B-4B18-92FE-A910E273BF6E}"
+  }
+]

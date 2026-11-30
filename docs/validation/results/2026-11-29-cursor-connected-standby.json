@@ -1,0 +1,112 @@
+{
+  "stop_observed_s": 1.0093545,
+  "samples": [
+    {
+      "elapsed_s": 1.044767,
+      "cpu_s": 40.46875,
+      "private_bytes": 18886656,
+      "working_set_bytes": 29069312,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 6.0792086,
+      "cpu_s": 40.46875,
+      "private_bytes": 18944000,
+      "working_set_bytes": 29085696,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 11.1010299,
+      "cpu_s": 40.46875,
+      "private_bytes": 18944000,
+      "working_set_bytes": 29102080,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 16.118822,
+      "cpu_s": 40.46875,
+      "private_bytes": 18944000,
+      "working_set_bytes": 29118464,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 21.1368162,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29134848,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 26.1628005,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29151232,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 31.1968245,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29167616,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 36.217381,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29167616,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 41.2404186,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29167616,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 46.2543904,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29167616,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 51.2684496,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29167616,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 56.2834738,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29167616,
+      "display_service": "Stopped",
+      "helper_count": 1
+    },
+    {
+      "elapsed_s": 61.3059228,
+      "cpu_s": 40.46875,
+      "private_bytes": 19005440,
+      "working_set_bytes": 29179904,
+      "display_service": "Stopped",
+      "helper_count": 1
+    }
+  ],
+  "pairing_unchanged": true,
+  "reconnected_mode": "current 2100x1380@60 position -2100 0",
+  "needed_app_relaunch": false
+}
